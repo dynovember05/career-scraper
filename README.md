@@ -43,20 +43,19 @@ python scraper/scrape_jobs.py --headed
 
 ## 2. GitHub 저장소 연결 & 자동 배포 설정
 
-1. GitHub에서 새 저장소(예: `devprep-hub`) 생성
-2. 로컬 프로젝트에서 초기화 및 푸시:
+- 저장소: `https://github.com/dynovember05/career-scraper`
+- 배포 주소 (GitHub Pages): `https://dynovember05.github.io/career-scraper/`
+
+1. 로컬 변경 사항 푸시:
    ```bash
-   git init
-   git branch -M main
    git add .
-   git commit -m "feat: initialize DevPrep Hub"
-   git remote add origin https://github.com/<본인아이디>/devprep-hub.git
-   git push -u origin main
+   git commit -m "chore: update"
+   git push origin main
    ```
-3. **GitHub Pages 활성화:**
-   - 저장소 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 선택
-4. **GitHub Actions 권한 확인:**
-   - 저장소 **Settings → Actions → General → Workflow permissions**가 **Read and write permissions**인지 확인 (워크플로우 파일에도 `contents: write`가 명시되어 있습니다)
+2. **GitHub Pages 활성화:**
+   - [Settings → Pages](https://github.com/dynovember05/career-scraper/settings/pages) → **Build and deployment → Source**를 **GitHub Actions**로 선택
+3. **GitHub Actions 권한 확인:**
+   - [Settings → Actions → General](https://github.com/dynovember05/career-scraper/settings/actions) → **Workflow permissions**가 **Read and write permissions**인지 확인 (워크플로우 파일에도 `contents: write`가 명시되어 있습니다)
 
 ## 3. 해외 IP 차단 여부 테스트 (`Run workflow`)
 
