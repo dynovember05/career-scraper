@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/addjobmodal.tsx","./src/components/headerandmetrics.tsx","./src/components/jobdetailpanel.tsx","./src/components/joblistpanel.tsx","./src/data/profile.ts","./src/types/job.ts","./src/utils/jobhelpers.ts"],"version":"5.9.3"}

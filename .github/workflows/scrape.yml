@@ -1,0 +1,52 @@
+name: Daily Job Scraper
+
+on:
+  schedule:
+    # 매일 한국시간 오전 8시 (UTC 23:00)
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+    inputs:
+      max_per_keyword:
+        description: '키워드·사이트당 최대 수집 건수'
+        required: false
+        default: '5'
+
+permissions:
+  contents: write
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scraper/requirements.txt
+
+      - name: Install Playwright Chromium
+        run: playwright install --with-deps chromium
+
+      - name: Run job scraper
+        run: |
+          MAX_PER_KW="${{ github.event.inputs.max_per_keyword || '5' }}"
+          python scraper/scrape_jobs.py --max-per-keyword "$MAX_PER_KW"
+
+      - name: Commit and push updated jobs_latest.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet public/jobs_latest.json; then
+            echo "변경된 공고 데이터가 없어 커밋을 건너뜁니다."
+          else
+            git add public/jobs_latest.json
+            git commit -m "chore(jobs): update public/jobs_latest.json ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
+            git push
+          fi
