@@ -118,31 +118,93 @@ def scrape_jobkorea(page, keyword: str, limit: int) -> list[dict]:
         "https://www.jobkorea.co.kr/Search/"
         f"?stext={quote(keyword)}&careerType=1"
     )
-    page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    page.goto(url, wait_until="networkidle", timeout=30000)
     human_delay()
 
-    cards = page.locator("article.list-item, .list-default .list-post")
-    count = min(cards.count(), limit)
-    print(f"  [잡코리아] '{keyword}' 감지된 공고: {cards.count()}건 (수집 상한 {count}건)")
+    raw_cards = page.evaluate(
+        r"""() => {
+        const anchors = Array.from(document.querySelectorAll('a[href*="GI_Read"]'));
+        const byUrl = new Map();
+        for (const a of anchors) {
+          const cleanUrl = a.href.split('?')[0];
+          const text = (a.innerText || '').trim();
+          if (!byUrl.has(cleanUrl)) {
+            let el = a;
+            for (let i = 0; i < 6 && el.parentElement; i++) {
+              el = el.parentElement;
+              if (el.innerText.length > 60 && el.querySelectorAll('a[href*="GI_Read"]').length <= 4) {
+                break;
+              }
+            }
+            byUrl.set(cleanUrl, {
+              url: cleanUrl,
+              title: text,
+              company: '',
+              texts: el.innerText.split('\n').map(s => s.trim()).filter(Boolean)
+            });
+          } else {
+            const entry = byUrl.get(cleanUrl);
+            if (!entry.company && text && text !== entry.title) {
+              entry.company = text;
+            }
+          }
+        }
+        return Array.from(byUrl.values());
+      }"""
+    )
 
-    for i in range(count):
-        card = cards.nth(i)
+    print(f"  [잡코리아] '{keyword}' 감지된 공고: {len(raw_cards)}건 (수집 상한 {limit}건)")
+
+    for card in raw_cards:
+        if len(results) >= limit:
+            break
         try:
-            title_el = card.locator("a.information-title-link, a.title").first
-            title = title_el.inner_text().strip()
-            href = title_el.get_attribute("href") or ""
-            full_url = f"https://www.jobkorea.co.kr{href}" if href.startswith("/") else href
-            canon_url = canonicalize_url(full_url)
+            canon_url = canonicalize_url(card.get("url", ""))
+            title = (card.get("title") or "").strip()
+            company = (card.get("company") or "").strip()
+            texts: list[str] = card.get("texts") or []
 
-            company = card.locator("a.corp-name-link, a.name").first.inner_text().strip()
+            if not title or not canon_url:
+                continue
 
-            loc_el = card.locator(".chip-information-group span, .option span.loc").first
-            location = loc_el.inner_text().strip() if loc_el.count() else "위치 미상"
+            # 경력/고용형태 추출 (순수 경력직만 뽑는 공고는 제외)
+            career = "신입/인턴"
+            for t in texts:
+                if any(k in t for k in ("신입", "경력무관", "인턴", "경력")):
+                    if "등록" not in t and "마감" not in t and len(t) <= 15:
+                        career = t
+                        break
+            if "경력" in career and not any(
+                k in career for k in ("신입", "무관", "인턴")
+            ):
+                continue
 
-            deadline_el = card.locator(
-                ".chip-information-group span:last-child, .option span.date"
-            ).first
-            deadline = deadline_el.inner_text().strip() if deadline_el.count() else "상시채용"
+            # 회사명 보완
+            if not company and title in texts:
+                idx = texts.index(title)
+                if idx + 1 < len(texts):
+                    company = texts[idx + 1]
+            company = company or "회사명 미상"
+
+            # 근무지 추출 (회사명 다음 줄 또는 시/도 패턴)
+            location = "위치 미상"
+            region_prefixes = (
+                "서울", "경기", "인천", "부산", "대구", "대전", "광주",
+                "울산", "세종", "강원", "충북", "충남", "전북", "전남",
+                "경북", "경남", "제주",
+            )
+            for t in texts:
+                if t.startswith(region_prefixes) and len(t) <= 25:
+                    location = t
+                    break
+
+            # 마감일 추출
+            deadline = "상시채용"
+            for t in texts:
+                if "마감" in t or "상시채용" in t or "채용시" in t:
+                    if len(t) <= 20:
+                        deadline = t
+                        break
 
             results.append(
                 {
@@ -150,7 +212,7 @@ def scrape_jobkorea(page, keyword: str, limit: int) -> list[dict]:
                     "company": company,
                     "title": title,
                     "source": "잡코리아",
-                    "employmentType": "신입/인턴",
+                    "employmentType": career,
                     "location": location,
                     "deadline": deadline,
                     "url": canon_url,

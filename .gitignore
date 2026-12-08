@@ -5,6 +5,7 @@ dist/
 
 # Python
 scraper/.venv/
+scraper/sync.log
 .venv/
 __pycache__/
 *.py[cod]

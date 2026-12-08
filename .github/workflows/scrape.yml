@@ -1,9 +1,8 @@
-name: Daily Job Scraper
+name: Daily Job Scraper (Manual)
 
+# 참고: 사람인·잡코리아는 GitHub Actions(해외 클라우드 IP)를 차단하므로
+# 자동 스케줄(cron)은 비활성화하고 로컬 macOS Playwright(scraper/sync_jobs.sh + launchd)를 사용합니다.
 on:
-  schedule:
-    # 매일 한국시간 오전 8시 (UTC 23:00)
-    - cron: '0 23 * * *'
   workflow_dispatch:
     inputs:
       max_per_keyword:
