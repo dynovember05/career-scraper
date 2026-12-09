@@ -1,8 +1,15 @@
 {
-  "checkedAt": "2026-12-09 22:46",
-  "freshCount": 5,
+  "checkedAt": "2026-12-10 08:05",
+  "freshCount": 13,
   "previousCount": 20,
   "sources": {
+    "잡코리아": {
+      "attempts": 3,
+      "fetched": 2,
+      "accepted": 2,
+      "errors": [],
+      "checkedAt": "2026-12-10 08:00"
+    },
     "사람인": {
       "attempts": 3,
       "fetched": 0,
@@ -12,35 +19,28 @@
         "사람인: Page.goto: Timeout 30000ms exceeded.",
         "사람인: Page.goto: Timeout 30000ms exceeded."
       ],
-      "checkedAt": "2026-12-09 11:34"
-    },
-    "잡코리아": {
-      "attempts": 3,
-      "fetched": 2,
-      "accepted": 2,
-      "errors": [],
-      "checkedAt": "2026-12-09 11:34"
-    },
-    "점핏": {
-      "attempts": 4,
-      "fetched": 3,
-      "accepted": 2,
-      "errors": [],
-      "checkedAt": "2026-12-09 11:34"
-    },
-    "인크루트": {
-      "attempts": 3,
-      "fetched": 6,
-      "accepted": 3,
-      "errors": [],
-      "checkedAt": "2026-12-09 11:34"
+      "checkedAt": "2026-12-10 08:00"
     },
     "랠릿": {
       "attempts": 1,
       "fetched": 5,
       "accepted": 5,
       "errors": [],
-      "checkedAt": "2026-12-09 22:46"
+      "checkedAt": "2026-12-10 08:00"
+    },
+    "점핏": {
+      "attempts": 4,
+      "fetched": 4,
+      "accepted": 3,
+      "errors": [],
+      "checkedAt": "2026-12-10 08:00"
+    },
+    "인크루트": {
+      "attempts": 3,
+      "fetched": 3,
+      "accepted": 3,
+      "errors": [],
+      "checkedAt": "2026-12-10 08:00"
     }
   },
   "dataPreserved": false
