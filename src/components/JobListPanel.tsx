@@ -56,9 +56,16 @@ export function JobListPanel({
 }: JobListPanelProps) {
 
   return (
-    <aside className="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs lg:h-[calc(100vh-270px)] lg:min-h-[580px]">
+    <aside className="hallmark-list flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs lg:h-[calc(100vh-310px)] lg:min-h-[580px]">
       {/* Search & Filters */}
-      <div className="space-y-3 border-b border-slate-200 p-4">
+      <div className="hallmark-list-top space-y-3 border-b border-slate-200 p-4">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="hallmark-eyebrow">OPPORTUNITIES</p>
+            <h2 className="hallmark-section-title mt-1 text-xl font-semibold">살펴볼 공고</h2>
+          </div>
+          <span className="hallmark-count">{jobs.length}건</span>
+        </div>
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
@@ -79,9 +86,9 @@ export function JobListPanel({
                 key={src}
                 type="button"
                 onClick={() => onSourceFilterChange(src)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                className={`hallmark-filter-chip rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                   active
-                    ? 'bg-slate-900 text-white'
+                    ? 'is-active bg-slate-900 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
@@ -130,7 +137,7 @@ export function JobListPanel({
       </div>
 
       {/* Job cards */}
-      <div className="flex-1 divide-y divide-slate-100 overflow-y-auto">
+      <div className="hallmark-list-body flex-1 divide-y divide-slate-100 overflow-y-auto">
         {jobs.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
             <p className="text-sm font-medium text-slate-600">
@@ -154,9 +161,9 @@ export function JobListPanel({
                 key={job.canonicalUrl}
                 type="button"
                 onClick={() => onSelect(job.canonicalUrl)}
-                className={`block w-full p-4 text-left transition ${
+                className={`hallmark-job-card block w-full p-4 text-left transition ${
                   isSelected
-                    ? 'bg-indigo-50/70 ring-1 ring-inset ring-indigo-200'
+                    ? 'is-selected bg-indigo-50/70 ring-1 ring-inset ring-indigo-200'
                     : 'hover:bg-slate-50'
                 }`}
               >

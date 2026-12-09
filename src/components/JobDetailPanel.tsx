@@ -49,7 +49,7 @@ export function JobDetailPanel({
 
   if (!job) {
     return (
-      <section className="flex min-h-[540px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+      <section className="hallmark-detail flex min-h-[540px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
         <Building2 className="h-10 w-10 text-slate-300" />
         <p className="mt-3 text-sm font-semibold text-slate-700">
           좌측 목록에서 공고를 선택해 주세요
@@ -133,9 +133,9 @@ export function JobDetailPanel({
   };
 
   return (
-    <section className="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs lg:h-[calc(100vh-270px)] lg:min-h-[580px]">
+    <section className="hallmark-detail flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs lg:h-[calc(100vh-310px)] lg:min-h-[580px]">
       {/* Detail Header */}
-      <div className="border-b border-slate-200 p-5">
+      <div className="hallmark-detail-top border-b border-slate-200 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -150,7 +150,7 @@ export function JobDetailPanel({
                 #{job.keyword}
               </span>
             </div>
-            <h2 className="mt-1.5 text-lg font-bold leading-snug text-slate-900">
+            <h2 className="hallmark-detail-title mt-1.5 text-lg font-bold leading-snug text-slate-900">
               {job.title}
             </h2>
           </div>
@@ -199,7 +199,7 @@ export function JobDetailPanel({
         </div>
 
         {/* 3-Tab Navigation */}
-        <div className="mt-4 flex gap-1 rounded-xl bg-slate-100 p-1">
+        <div className="hallmark-tabs mt-4 flex gap-1 rounded-xl bg-slate-100 p-1">
           <button
             type="button"
             onClick={() => setActiveTab('overview')}
@@ -240,7 +240,7 @@ export function JobDetailPanel({
       </div>
 
       {/* Tab Body */}
-      <div className="flex-1 overflow-y-auto p-5">
+      <div className="hallmark-detail-body flex-1 overflow-y-auto p-5">
         {activeTab === 'overview' && (
           <div className="space-y-5">
             {/* Basic Info Grid */}

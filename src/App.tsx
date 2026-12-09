@@ -1,4 +1,5 @@
 import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { LayoutList, PanelRight } from 'lucide-react';
 import { AddJobModal } from './components/AddJobModal';
 import { HeaderAndMetrics } from './components/HeaderAndMetrics';
 import { JobDetailPanel } from './components/JobDetailPanel';
@@ -28,6 +29,7 @@ export default function App() {
   const [onlyGoodCommute, setOnlyGoodCommute] = useState(false);
   const [hideExpired, setHideExpired] = useState(true);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [mobileView, setMobileView] = useState<'list' | 'detail'>('list');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -149,6 +151,7 @@ export default function App() {
     }));
     const canon = canonicalizeUrl(job.url) || job.id;
     setSelectedId(canon);
+    setMobileView('detail');
     showToast(`'${job.company}' 공고를 추가했습니다.`);
   };
 
@@ -221,7 +224,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="hallmark-app min-h-screen text-slate-900">
       <HeaderAndMetrics
         jobs={allJobs}
         lastScrapedAt={lastScrapedAt}
@@ -241,13 +244,13 @@ export default function App() {
         className="hidden"
       />
 
-      <main className="mx-auto max-w-[1480px] px-4 py-5 sm:px-6">
+      <main className="mx-auto max-w-[1480px] px-4 py-6 pb-28 sm:px-6 lg:pb-8">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="lg:col-span-5 xl:col-span-4">
+          <div className={`${mobileView === 'detail' ? 'hidden lg:block' : ''} lg:col-span-5 xl:col-span-4`}>
             <JobListPanel
               jobs={filteredJobs}
               selectedId={selectedId}
-              onSelect={setSelectedId}
+              onSelect={(id) => { setSelectedId(id); setMobileView('detail'); }}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               sourceFilter={sourceFilter}
@@ -262,7 +265,7 @@ export default function App() {
             />
           </div>
 
-          <div className="lg:col-span-7 xl:col-span-8">
+          <div className={`${mobileView === 'list' ? 'hidden lg:block' : ''} lg:col-span-7 xl:col-span-8`}>
             <JobDetailPanel
               job={selectedJob}
               onUpdateMeta={handleUpdateMeta}
@@ -271,6 +274,15 @@ export default function App() {
           </div>
         </div>
       </main>
+
+      <nav className="hallmark-mobile-nav lg:hidden" aria-label="모바일 화면 전환">
+        <button type="button" onClick={() => setMobileView('list')} className={mobileView === 'list' ? 'is-active' : ''}>
+          <LayoutList className="h-4 w-4" /> 공고 목록
+        </button>
+        <button type="button" onClick={() => setMobileView('detail')} className={mobileView === 'detail' ? 'is-active' : ''}>
+          <PanelRight className="h-4 w-4" /> 공고 상세
+        </button>
+      </nav>
 
       <AddJobModal
         open={addModalOpen}

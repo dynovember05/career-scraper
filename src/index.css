@@ -26,3 +26,220 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* Hallmark-inspired stationery theme: warm paper, ink, burgundy and a restrained gold accent. */
+.hallmark-app {
+  --paper: #fbf7f1;
+  --surface: #fffdf9;
+  --ink: #2d2928;
+  --muted: #776e68;
+  --wine: #753e4b;
+  --wine-dark: #5e2f3a;
+  --gold: #b78b54;
+  --line: #e8ddd0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 4% 7%, rgba(211, 177, 128, .12), transparent 24rem),
+    radial-gradient(circle at 95% 70%, rgba(155, 89, 95, .07), transparent 29rem),
+    var(--paper);
+}
+
+.hallmark-header {
+  position: relative;
+  overflow: hidden;
+  border-bottom-color: #eadbca;
+  background: linear-gradient(120deg, #fffdf9 10%, #fbf2e9 68%, #f9e9e7);
+}
+.hallmark-header::before {
+  position: absolute;
+  right: -4rem;
+  top: -11rem;
+  width: 28rem;
+  height: 28rem;
+  content: '';
+  border: 1px solid rgba(183, 139, 84, .22);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3rem rgba(255, 255, 255, .15), 0 0 0 6rem rgba(183, 139, 84, .035);
+  pointer-events: none;
+}
+.hallmark-header > div { position: relative; }
+.hallmark-seal {
+  flex: none;
+  border: 1px solid rgba(246, 219, 164, .65);
+  background: linear-gradient(145deg, #8c5361, #64323e);
+  box-shadow: 0 5px 16px rgba(92, 47, 58, .18), inset 0 0 0 3px rgba(255, 255, 255, .11);
+  border-radius: 15px;
+}
+.hallmark-eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .17em;
+  line-height: 1.2;
+}
+.hallmark-wordmark,
+.hallmark-section-title,
+.hallmark-detail-title {
+  font-family: Georgia, 'Noto Serif KR', 'Apple SD Gothic Neo', serif;
+  letter-spacing: -.035em;
+}
+.hallmark-wordmark { color: var(--wine-dark); line-height: 1.1; }
+.hallmark-section-title { color: var(--wine-dark); }
+.hallmark-detail-title { color: var(--ink); font-size: 1.25rem; line-height: 1.35; }
+.hallmark-mini-pill {
+  border: 1px solid #e3cfc3;
+  color: var(--wine);
+  background: #fff8f3;
+}
+.hallmark-primary-button {
+  border: 1px solid #713a47;
+  color: #fff;
+  background: var(--wine);
+  box-shadow: 0 3px 8px rgba(117, 62, 75, .13);
+}
+.hallmark-primary-button:hover { background: var(--wine-dark); }
+.hallmark-secondary-button {
+  border-color: #e3d5c6;
+  color: #654f4e;
+  background: rgba(255, 253, 249, .84);
+}
+.hallmark-secondary-button:hover { border-color: #caa5a6; background: #fff; }
+.hallmark-source-row {
+  padding-top: .75rem;
+  border-top: 1px solid rgba(184, 145, 103, .24);
+}
+.hallmark-profile {
+  border-color: #e6d9cb;
+  background: rgba(255, 253, 249, .78);
+  box-shadow: 0 2px 10px rgba(76, 48, 43, .025);
+}
+.hallmark-metric {
+  border-color: var(--line);
+  background: rgba(255, 253, 249, .95);
+  box-shadow: 0 7px 20px rgba(82, 55, 47, .035);
+}
+.hallmark-metric:first-child { border-top: 2px solid var(--gold); }
+.hallmark-metric:nth-child(2) { border-top: 2px solid var(--wine); }
+.hallmark-metric:nth-child(3) { border-top: 2px solid #769384; }
+.hallmark-metric .text-2xl { font-family: Georgia, 'Noto Serif KR', serif; color: var(--wine-dark); }
+
+.hallmark-list,
+.hallmark-detail {
+  overflow: hidden;
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgba(67, 44, 39, .065), 0 1px 2px rgba(67, 44, 39, .03);
+}
+.hallmark-list-top,
+.hallmark-detail-top {
+  border-bottom-color: var(--line);
+  background: linear-gradient(180deg, #fffdf9, #fff9f3);
+}
+.hallmark-count {
+  flex: none;
+  padding: .35rem .6rem;
+  border: 1px solid #e3cfb4;
+  border-radius: 9999px;
+  color: var(--wine);
+  background: #fff8ee;
+  font-size: 11px;
+  font-weight: 800;
+}
+.hallmark-filter-chip {
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: #f4ece3;
+  color: #675952;
+}
+.hallmark-filter-chip:hover { border-color: #d4ba9f; background: #f5e6d9; }
+.hallmark-filter-chip.is-active,
+.hallmark-filter-chip.is-active:hover {
+  border-color: var(--wine);
+  background: var(--wine);
+  color: #fff;
+}
+.hallmark-list-body { background: #fffdf9; }
+.hallmark-job-card {
+  position: relative;
+  border-left: 3px solid transparent;
+  background: #fffdf9;
+}
+.hallmark-job-card:hover { background: #fbf5ed; }
+.hallmark-job-card.is-selected,
+.hallmark-job-card.is-selected:hover {
+  border-left-color: var(--wine);
+  background: #fbf0ec;
+  box-shadow: inset 0 0 0 1px #edd5d4;
+}
+.hallmark-job-card .text-indigo-700,
+.hallmark-detail-top .text-indigo-700,
+.hallmark-detail-body .text-indigo-700 { color: var(--wine); }
+.hallmark-detail-top a.bg-slate-900 { background: var(--wine-dark); }
+.hallmark-detail-top a.bg-slate-900:hover { background: var(--wine); }
+.hallmark-tabs { background: #f2e8df; }
+.hallmark-tabs button.bg-white { color: var(--wine-dark); background: #fffdf9; }
+.hallmark-detail-body { background: #fffdf9; }
+.hallmark-detail-body div.rounded-xl { border-color: #e9dcd0; }
+.hallmark-detail-body div.bg-indigo-50\/40 { background: #fbf1ec; }
+.hallmark-app input:not([type='checkbox']):not([type='file']),
+.hallmark-app textarea,
+.hallmark-app select {
+  border-color: #e4d6c9;
+  background-color: #fffefa;
+}
+.hallmark-app input:focus-visible,
+.hallmark-app textarea:focus-visible,
+.hallmark-app select:focus-visible,
+.hallmark-app button:focus-visible,
+.hallmark-app a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.hallmark-app input[type='checkbox'] { accent-color: var(--wine); }
+.hallmark-app ::-webkit-scrollbar-thumb { background: #d1bcae; }
+
+.hallmark-mobile-nav {
+  position: fixed;
+  z-index: 40;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #e1cdbf;
+  border-radius: 18px;
+  background: rgba(255, 251, 246, .96);
+  box-shadow: 0 12px 30px rgba(70, 38, 37, .19);
+  backdrop-filter: blur(12px);
+}
+.hallmark-mobile-nav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 43px;
+  border-radius: 13px;
+  color: #765f5b;
+  font-size: 12px;
+  font-weight: 750;
+}
+.hallmark-mobile-nav button.is-active { color: #fff; background: var(--wine); }
+
+@media (min-width: 1024px) {
+  .hallmark-mobile-nav { display: none; }
+}
+
+@media (max-width: 639px) {
+  .hallmark-header::before { right: -10rem; top: -9rem; }
+  .hallmark-header .hallmark-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .hallmark-actions button { justify-content: center; min-height: 38px; }
+  .hallmark-list { min-height: 60vh; }
+  .hallmark-detail { min-height: 60vh; }
+  .hallmark-detail-top { padding: 17px; }
+  .hallmark-detail-top > div:first-child { display: block; }
+  .hallmark-detail-top > div:first-child > div:last-child { margin-top: 14px; }
+  .hallmark-detail-body { padding: 17px; }
+}

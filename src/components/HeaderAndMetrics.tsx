@@ -63,36 +63,37 @@ export function HeaderAndMetrics({
     totalChecklist > 0 ? Math.round((doneChecklist / totalChecklist) * 100) : 0;
 
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto max-w-[1480px] px-4 py-4 sm:px-6">
+    <header className="hallmark-header border-b border-slate-200 bg-white">
+      <div className="mx-auto max-w-[1480px] px-4 py-5 sm:px-6 sm:py-7">
         {/* Top bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          <div className="flex items-center gap-4">
+            <div className="hallmark-seal flex h-12 w-12 items-center justify-center rounded-xl text-white shadow-sm">
               <Briefcase className="h-5 w-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-slate-900">
+              <div className="hallmark-eyebrow mb-1">YOUR NEXT CHAPTER · CAREER DESK</div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="hallmark-wordmark text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                   DevPrep Hub
                 </h1>
-                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
-                  Playwright 자동 수집
+                <span className="hallmark-mini-pill rounded-full px-2.5 py-0.5 text-xs font-medium">
+                  나의 취업 준비 공간
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 sm:text-sm">
                 {lastScrapedAt
-                  ? `최근 수집: ${lastScrapedAt} (KST)`
-                  : 'public/jobs_latest.json 자동 연동'}
+                  ? `공고를 모으고, 살펴보고, 준비해요 · 최근 수집 ${lastScrapedAt} KST`
+                  : '공고를 모으고, 살펴보고, 준비해요'}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="hallmark-actions flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onAddJobClick}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+              className="hallmark-primary-button inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition"
             >
               <Plus className="h-3.5 w-3.5" />
               공고 직접 추가
@@ -101,7 +102,7 @@ export function HeaderAndMetrics({
               type="button"
               onClick={onRefresh}
               disabled={isLoading}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              className="hallmark-secondary-button inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
@@ -111,7 +112,7 @@ export function HeaderAndMetrics({
             <button
               type="button"
               onClick={onImportClick}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              className="hallmark-secondary-button inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition"
             >
               <Upload className="h-3.5 w-3.5" />
               JSON 가져오기
@@ -119,7 +120,7 @@ export function HeaderAndMetrics({
             <button
               type="button"
               onClick={onExportClick}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              className="hallmark-secondary-button inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition"
             >
               <Download className="h-3.5 w-3.5" />
               백업 내보내기
@@ -128,7 +129,7 @@ export function HeaderAndMetrics({
         </div>
 
         {scrapeStatus && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+          <div className="hallmark-source-row mt-5 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
             <span>수집 확인: {scrapeStatus.checkedAt} KST</span>
             {Object.entries(scrapeStatus.sources).map(([name, source]) => (
               <span key={name} className={`rounded-full px-2 py-0.5 ${source.errors.length ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
@@ -140,7 +141,7 @@ export function HeaderAndMetrics({
         )}
 
         {/* Profile summary strip */}
-        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3">
+        <div className="hallmark-profile mt-5 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-700">
               <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
@@ -218,8 +219,8 @@ export function HeaderAndMetrics({
         </div>
 
         {/* KPI Cards */}
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="hallmark-metric rounded-xl border border-slate-200 bg-white px-4 py-3">
             <div className="text-xs font-medium text-slate-500">
               총 관리 공고
             </div>
@@ -234,7 +235,7 @@ export function HeaderAndMetrics({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+          <div className="hallmark-metric rounded-xl border border-slate-200 bg-white px-4 py-3">
             <div className="text-xs font-medium text-slate-500">지원 현황</div>
             <div className="mt-1.5 flex items-center gap-3 text-xs">
               <div className="flex items-baseline gap-1">
@@ -260,7 +261,7 @@ export function HeaderAndMetrics({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+          <div className="hallmark-metric rounded-xl border border-slate-200 bg-white px-4 py-3">
             <div className="flex items-center justify-between text-xs font-medium text-slate-500">
               <span className="inline-flex items-center gap-1">
                 <CheckCircle2 className="h-3.5 w-3.5 text-indigo-600" />
