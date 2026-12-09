@@ -287,7 +287,7 @@ export function JobDetailPanel({
             {job.quality === 'review' && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">목록만으로 지원 적합성을 확정할 수 없어요: {job.qualityReason}. 원문 자격요건을 확인해 주세요.</p>}
 
             <div className="detail-accordion">
-            <details>
+            <details open>
             <summary>통근 경로 기록 <span>{meta.commuteMinutes ? `${meta.commuteMinutes}분` : commute.label}</span></summary>
             {/* Commute from Sosaeul */}
             <div className="rounded-xl border border-slate-200 p-4">
@@ -312,7 +312,7 @@ export function JobDetailPanel({
                       loading="lazy"
                       referrerPolicy="strict-origin-when-cross-origin"
                       allowFullScreen
-                      className="mt-3 h-80 w-full rounded-lg border-0 bg-white"
+                      className="mt-3 h-[420px] w-full rounded-lg border-0 bg-white"
                     />
                   )}
                   <a href={transitMapUrl ?? '#'} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
