@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { BriefcaseBusiness, ChevronDown, Download, ExternalLink, FolderGit2, Plus, RefreshCw, Upload } from 'lucide-react';
+import { BriefcaseBusiness, ChevronDown, Cloud, Download, ExternalLink, FolderGit2, Plus, RefreshCw, Upload } from 'lucide-react';
 import { USER_PROFILE } from '../data/profile';
 import { JobItem, ScrapeStatus } from '../types/job';
 import { evaluateCommuteFromSosaeul } from '../utils/jobHelpers';
+import { CloudSyncPanel, type CloudStatus } from './CloudSyncPanel';
 
 interface HeaderAndMetricsProps {
   jobs: JobItem[];
@@ -13,9 +14,16 @@ interface HeaderAndMetricsProps {
   onImportClick: () => void;
   onExportClick: () => void;
   onAddJobClick: () => void;
+  cloudConfigured: boolean;
+  cloudEmail: string | null;
+  cloudStatus: CloudStatus;
+  cloudError: string | null;
+  onCloudSignIn: (email: string) => Promise<void>;
+  onCloudSignOut: () => Promise<void>;
+  onCloudRefresh: () => Promise<void>;
 }
 
-export function HeaderAndMetrics({ jobs, lastScrapedAt, scrapeStatus, isLoading, onRefresh, onImportClick, onExportClick, onAddJobClick }: HeaderAndMetricsProps) {
+export function HeaderAndMetrics({ jobs, lastScrapedAt, scrapeStatus, isLoading, onRefresh, onImportClick, onExportClick, onAddJobClick, cloudConfigured, cloudEmail, cloudStatus, cloudError, onCloudSignIn, onCloudSignOut, onCloudRefresh }: HeaderAndMetricsProps) {
   const [moreOpen, setMoreOpen] = useState(false);
   const commuteCount = jobs.filter((job) => ['optimal', 'acceptable'].includes(evaluateCommuteFromSosaeul(job.location).tier)).length;
   const activeCount = jobs.filter((job) => ['준비중', '지원완료', '서류합격', '면접', '최종합격'].includes(job.meta.status)).length;
@@ -39,6 +47,7 @@ export function HeaderAndMetrics({ jobs, lastScrapedAt, scrapeStatus, isLoading,
         <span><strong>{jobs.length}</strong>개 공고</span>
         <span><strong>{commuteCount}</strong>개 통근 가능</span>
         <span><strong>{activeCount}</strong>개 지원 진행</span>
+        {cloudEmail && <span className="cloud-sync-indicator"><Cloud size={14} />{cloudStatus === 'saved' ? '동기화됨' : cloudStatus === 'saving' ? '동기화 중' : cloudStatus === 'error' ? '동기화 오류' : '불러오는 중'}</span>}
         {lastScrapedAt && <span className="summary-freshness">최근 수집 {lastScrapedAt} KST</span>}
       </div>
       {moreOpen && (
@@ -59,6 +68,7 @@ export function HeaderAndMetrics({ jobs, lastScrapedAt, scrapeStatus, isLoading,
               {USER_PROFILE.projects.map((project) => <a key={project.id} href={project.githubUrl} target="_blank" rel="noreferrer"><FolderGit2 size={15} />{project.name}<ExternalLink size={13} /></a>)}
             </div>
           </div>
+          <CloudSyncPanel configured={cloudConfigured} email={cloudEmail} status={cloudStatus} error={cloudError} onSignIn={onCloudSignIn} onSignOut={onCloudSignOut} onRefresh={onCloudRefresh} />
           {scrapeStatus && <div className="drawer-section">
             <h2>수집 상태 <span className="drawer-muted">{scrapeStatus.checkedAt} KST</span></h2>
             <div className="source-status-list">{Object.entries(scrapeStatus.sources).map(([name, source]) => <span key={name}>{name} {source.accepted}건{source.errors.length > 0 ? ` · 오류 ${source.errors.length}` : ''}</span>)}</div>

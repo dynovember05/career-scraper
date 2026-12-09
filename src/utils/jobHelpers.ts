@@ -245,16 +245,17 @@ export function loadLocalStore(): LocalStoreData {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return { version: 1, metaByUrl: {}, manualJobs: [] };
+      return { version: 1, metaByUrl: {}, manualJobs: [], deletedManualUrls: {} };
     }
     const parsed = JSON.parse(raw) as Partial<LocalStoreData>;
     return {
       version: 1,
       metaByUrl: parsed.metaByUrl ?? {},
       manualJobs: Array.isArray(parsed.manualJobs) ? parsed.manualJobs : [],
+      deletedManualUrls: parsed.deletedManualUrls ?? {},
     };
   } catch {
-    return { version: 1, metaByUrl: {}, manualJobs: [] };
+    return { version: 1, metaByUrl: {}, manualJobs: [], deletedManualUrls: {} };
   }
 }
 

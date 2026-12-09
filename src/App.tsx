@@ -1,11 +1,14 @@
 import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutList, PanelRight } from 'lucide-react';
+import type { User } from '@supabase/supabase-js';
 import { AddJobModal } from './components/AddJobModal';
+import type { CloudStatus } from './components/CloudSyncPanel';
 import { HeaderAndMetrics } from './components/HeaderAndMetrics';
 import { JobDetailPanel } from './components/JobDetailPanel';
 import { JobListPanel } from './components/JobListPanel';
 import { LocalStoreData, RawScrapedJob, ScrapeStatus, UserJobMeta } from './types/job';
 import { deadlineState } from './utils/jobFreshness';
+import { cloud, mergeStores, readCloudStore, writeCloudStore } from './utils/cloudSync';
 import {
   canonicalizeUrl,
   createDefaultUserMeta,
@@ -13,7 +16,27 @@ import {
   loadLocalStore,
   mergeJobsWithStore,
   saveLocalStore,
+  STORAGE_KEY,
 } from './utils/jobHelpers';
+
+const CLOUD_OWNER_KEY = 'devprep_hub_cloud_owner_v1';
+const emptyStore = (): LocalStoreData => ({ version: 1, metaByUrl: {}, manualJobs: [], deletedManualUrls: {} });
+
+function loadStoreForUser(userId: string): LocalStoreData {
+  try {
+    const raw = localStorage.getItem(`${STORAGE_KEY}_${userId}`);
+    if (!raw) return emptyStore();
+    const parsed = JSON.parse(raw) as Partial<LocalStoreData>;
+    return {
+      version: 1,
+      metaByUrl: parsed.metaByUrl ?? {},
+      manualJobs: Array.isArray(parsed.manualJobs) ? parsed.manualJobs : [],
+      deletedManualUrls: parsed.deletedManualUrls ?? {},
+    };
+  } catch {
+    return emptyStore();
+  }
+}
 
 export default function App() {
   const [scrapedJobs, setScrapedJobs] = useState<RawScrapedJob[]>([]);
@@ -22,6 +45,11 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [cloudUser, setCloudUser] = useState<User | null>(null);
+  const [cloudReady, setCloudReady] = useState(false);
+  const [cloudStatus, setCloudStatus] = useState<CloudStatus>('local');
+  const [cloudError, setCloudError] = useState<string | null>(null);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -83,7 +111,116 @@ export default function App() {
 
   useEffect(() => {
     saveLocalStore(store);
+    const owner = localStorage.getItem(CLOUD_OWNER_KEY);
+    if (owner) localStorage.setItem(`${STORAGE_KEY}_${owner}`, JSON.stringify(store));
   }, [store]);
+
+  useEffect(() => {
+    if (!cloud) return;
+    const client = cloud;
+    let active = true;
+    void client.auth.getUser().then(({ data, error }) => {
+      if (!active) return;
+      if (error && error.name !== 'AuthSessionMissingError') setCloudError(error.message);
+      setCloudUser(data.user ?? null);
+    });
+    const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
+      if (active) setCloudUser(session?.user ?? null);
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    if (!cloud || !cloudUser) {
+      setCloudReady(false);
+      setCloudStatus('local');
+      return;
+    }
+    let active = true;
+    setCloudReady(false);
+    setCloudStatus('loading');
+    setCloudError(null);
+    const previousOwner = localStorage.getItem(CLOUD_OWNER_KEY);
+    if (previousOwner && previousOwner !== cloudUser.id) {
+      setStore(loadStoreForUser(cloudUser.id));
+    }
+    localStorage.setItem(CLOUD_OWNER_KEY, cloudUser.id);
+    void readCloudStore(cloudUser.id).then((remote) => {
+      if (!active) return;
+      if (remote) setStore((local) => mergeStores(local, remote));
+      setCloudReady(true);
+      setCloudStatus('saving');
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setCloudStatus('error');
+      setCloudError(error instanceof Error ? error.message : '클라우드 데이터를 불러오지 못했어요.');
+    });
+    return () => { active = false; };
+  }, [cloudUser?.id]);
+
+  useEffect(() => {
+    if (!cloudReady || !cloudUser) return;
+    const userId = cloudUser.id;
+    const snapshot = store;
+    setCloudStatus('saving');
+    const timer = window.setTimeout(() => {
+      saveQueue.current = saveQueue.current.catch(() => undefined).then(() => writeCloudStore(userId, snapshot));
+      void saveQueue.current.then(() => {
+        setCloudStatus('saved');
+        setCloudError(null);
+      }).catch((error: unknown) => {
+        setCloudStatus('error');
+        setCloudError(error instanceof Error ? error.message : '클라우드에 저장하지 못했어요.');
+      });
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [store, cloudReady, cloudUser?.id]);
+
+  const refreshCloud = async () => {
+    if (!cloudUser) return;
+    setCloudStatus('loading');
+    try {
+      const remote = await readCloudStore(cloudUser.id);
+      if (remote) setStore((local) => mergeStores(local, remote));
+      setCloudError(null);
+      setCloudStatus('saved');
+    } catch (error) {
+      setCloudStatus('error');
+      setCloudError(error instanceof Error ? error.message : '동기화에 실패했어요.');
+    }
+  };
+
+  useEffect(() => {
+    if (!cloudUser) return;
+    const onFocus = () => { void refreshCloud(); };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [cloudUser?.id]);
+
+  const signInCloud = async (email: string) => {
+    if (!cloud) return;
+    setCloudError(null);
+    const { error } = await cloud.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` },
+    });
+    if (error) {
+      setCloudError(error.message);
+      throw error;
+    }
+  };
+
+  const signOutCloud = async () => {
+    if (!cloud) return;
+    const { error } = await cloud.auth.signOut();
+    if (error) setCloudError(error.message);
+    else {
+      setCloudReady(false);
+      setCloudUser(null);
+      setCloudStatus('local');
+      showToast('로그아웃했습니다. 기존 메모는 이 기기에도 남아 있어요.');
+    }
+  };
 
   const allJobs = useMemo(
     () => mergeJobsWithStore(scrapedJobs, store),
@@ -153,11 +290,12 @@ export default function App() {
   );
 
   const handleAddManualJob = (job: RawScrapedJob) => {
-    setStore((prev) => ({
-      ...prev,
-      manualJobs: [job, ...prev.manualJobs],
-    }));
     const canon = canonicalizeUrl(job.url) || job.id;
+    setStore((prev) => {
+      const deletedManualUrls = { ...prev.deletedManualUrls };
+      delete deletedManualUrls[canon];
+      return { ...prev, manualJobs: [job, ...prev.manualJobs], deletedManualUrls };
+    });
     setSelectedId(canon);
     showMobileView('detail');
     showToast(`'${job.company}' 공고를 추가했습니다.`);
@@ -170,6 +308,7 @@ export default function App() {
       return {
         ...prev,
         metaByUrl: nextMeta,
+        deletedManualUrls: { ...prev.deletedManualUrls, [canonicalUrl]: new Date().toISOString() },
         manualJobs: prev.manualJobs.filter(
           (j) => (canonicalizeUrl(j.url) || j.id) !== canonicalUrl
         ),
@@ -218,6 +357,7 @@ export default function App() {
             manualJobs: Array.isArray(parsed.store.manualJobs)
               ? parsed.store.manualJobs
               : [],
+            deletedManualUrls: parsed.store.deletedManualUrls ?? {},
           });
           showToast('백업 파일(공고 + 메모)을 복원했습니다.');
         } else {
@@ -242,6 +382,13 @@ export default function App() {
         onImportClick={() => fileInputRef.current?.click()}
         onExportClick={handleExport}
         onAddJobClick={() => setAddModalOpen(true)}
+        cloudConfigured={Boolean(cloud)}
+        cloudEmail={cloudUser?.email ?? null}
+        cloudStatus={cloudStatus}
+        cloudError={cloudError}
+        onCloudSignIn={signInCloud}
+        onCloudSignOut={signOutCloud}
+        onCloudRefresh={refreshCloud}
       />
 
       <input

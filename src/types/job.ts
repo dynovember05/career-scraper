@@ -87,6 +87,7 @@ export interface LocalStoreData {
   version: number;
   metaByUrl: Record<string, UserJobMeta>;
   manualJobs: RawScrapedJob[];
+  deletedManualUrls?: Record<string, string>;
 }
 
 export type CommuteTier = 'optimal' | 'acceptable' | 'far' | 'unknown';
