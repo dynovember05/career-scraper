@@ -24,6 +24,7 @@ export interface RawScrapedJob {
   source: string;
   employmentType: string;
   location: string;
+  address?: string;
   deadline: string;
   url: string;
   status: string;

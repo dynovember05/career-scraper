@@ -62,6 +62,9 @@ export function JobDetailPanel({
   }
 
   const commute = evaluateCommuteFromSosaeul(job.location);
+  const transitMapUrl = job.address
+    ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('소새울역')}&destination=${encodeURIComponent(job.address)}&travelmode=transit`
+    : null;
   const insight = getCompanyInsight(job.company);
   const deadline = deadlineState(job);
   const { meta } = job;
@@ -294,6 +297,15 @@ export function JobDetailPanel({
                 </span>
               </div>
               <p className="mt-2 text-[11px] text-slate-500">공고의 지역명으로 분류한 예상치입니다. 실제 통근은 정확한 주소와 출근 시간으로 확인해 주세요.</p>
+              {job.address && (
+                <div className="mt-3 rounded-lg bg-slate-50 p-3">
+                  <p className="text-xs font-semibold text-slate-700">공고 상세 근무지 주소</p>
+                  <p className="mt-1 text-sm text-slate-900">{job.address}</p>
+                  <a href={transitMapUrl ?? '#'} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
+                    Google 지도에서 소새울역 출발 대중교통 경로 보기 <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+              )}
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-600">

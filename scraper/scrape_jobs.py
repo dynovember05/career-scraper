@@ -341,11 +341,57 @@ def load_existing_jobs(path: Path) -> list[dict]:
         return []
 
 
+def extract_workplace_address(source: str, body: str) -> str:
+    """Only use a workplace address explicitly labelled on the job posting."""
+    labels = {"잡코리아": "근무지주소", "점핏": "근무지역"}
+    label = labels.get(source)
+    if not label:
+        return ""
+    lines = [line.strip() for line in body.splitlines() if line.strip()]
+    for index, line in enumerate(lines[:-1]):
+        if line != label:
+            continue
+        candidate = lines[index + 1]
+        if re.match(r"^(서울|경기|인천)\s", candidate) and re.search(r"\d", candidate):
+            return candidate[:180]
+    return ""
+
+
+def enrich_workplace_addresses(jobs: list[dict], limit: int = 12) -> None:
+    """Look up a bounded number of missing addresses without blocking the job list."""
+    candidates = [
+        job for job in jobs
+        if job.get("source") in ("잡코리아", "점핏")
+        and not job.get("address")
+        and not job.get("addressCheckedAt")
+    ][:limit]
+    if not candidates:
+        return
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(user_agent=USER_AGENT, locale="ko-KR")
+        page = context.new_page()
+        for job in candidates:
+            try:
+                page.goto(job["url"], wait_until="domcontentloaded", timeout=15000)
+                page.wait_for_timeout(900)
+                address = extract_workplace_address(job["source"], page.locator("body").inner_text(timeout=5000))
+                if address:
+                    job["address"] = address
+                    print(f"  [근무지 주소] {job['company']}: {address}")
+                job["addressCheckedAt"] = now_kst_str()
+            except (PlaywrightError, PlaywrightTimeoutError) as exc:
+                print(f"  [근무지 주소 확인 실패] {job['company']}: {str(exc).splitlines()[0]}")
+            human_delay(0.5, 1.0)
+        browser.close()
+
+
 def merge_jobs(existing: list[dict], fresh: list[dict], max_total: int = 120) -> list[dict]:
     """URL 정규화 기준으로 중복 제거하며 최신 공고를 상단에 병합."""
     merged: list[dict] = []
     seen_urls: set[str] = set()
 
+    existing_by_url = {canonicalize_url(item.get("url", "")): item for item in existing}
     for item in fresh:
         quality, reason = classify_job(
             str(item.get("title", "")), str(item.get("employmentType", "")),
@@ -358,6 +404,10 @@ def merge_jobs(existing: list[dict], fresh: list[dict], max_total: int = 120) ->
             continue
         seen_urls.add(key)
         normalized = dict(item)
+        previous = existing_by_url.get(key, {})
+        for field in ("address", "addressCheckedAt"):
+            if previous.get(field) and not normalized.get(field):
+                normalized[field] = previous[field]
         normalized["quality"] = quality
         normalized["qualityReason"] = reason
         merged.append(normalized)
@@ -466,6 +516,7 @@ def main(
         return
 
     merged = merge_jobs(existing_jobs, fresh_jobs)
+    enrich_workplace_addresses(merged)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(
         json.dumps(merged, ensure_ascii=False, indent=2) + "\n",
