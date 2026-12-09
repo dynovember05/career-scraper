@@ -359,11 +359,21 @@ def extract_workplace_address(source: str, body: str) -> str:
 
 def enrich_workplace_addresses(jobs: list[dict], limit: int = 12) -> None:
     """Look up a bounded number of missing addresses without blocking the job list."""
+    def due_for_retry(job: dict) -> bool:
+        checked_at = job.get("addressCheckedAt")
+        if not checked_at:
+            return True
+        try:
+            checked = datetime.fromisoformat(str(checked_at)).replace(tzinfo=KST)
+            return datetime.now(KST) - checked >= timedelta(days=7)
+        except ValueError:
+            return True
+
     candidates = [
         job for job in jobs
         if job.get("source") in ("잡코리아", "점핏")
         and not job.get("address")
-        and not job.get("addressCheckedAt")
+        and due_for_retry(job)
     ][:limit]
     if not candidates:
         return

@@ -265,7 +265,7 @@ export function JobDetailPanel({
             {/* Basic Info Grid */}
             <div className="quick-facts">
               <div>
-                <span>근무지</span>
+                <span>근무 지역</span>
                 <p className="mt-1 font-semibold text-slate-900">{job.location}</p>
               </div>
               <div>
@@ -319,6 +319,11 @@ export function JobDetailPanel({
                     {transitEmbedUrl ? '큰 지도에서 경로 보기' : 'Google 지도에서 소새울역 출발 대중교통 경로 보기'} <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
+              )}
+              {!job.address && (
+                <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                  상세 근무지 주소를 확인하지 못해 경로 지도를 표시할 수 없어요. 공고 원문에서 근무지를 확인해 주세요.
+                </p>
               )}
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 <div>
