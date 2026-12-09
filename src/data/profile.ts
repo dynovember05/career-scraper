@@ -30,6 +30,11 @@ export const USER_PROFILE = {
     'ML / 랜드마크 모델링',
     '팀장 · 아키텍처 설계',
   ],
+  resumeHighlights: [
+    '컴퓨터공학부 소프트웨어전공 · AI콘텐츠디자인 부전공',
+    '클라우드 인프라·풀스택 개발 실무 5개월 (AWS ALB·CloudFront·Private Subnet)',
+    '정보처리기사 · NAVER Cloud Platform Certified Associate',
+  ],
   projects: [
     {
       id: 'kiosk-ai',

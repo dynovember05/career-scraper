@@ -9,6 +9,7 @@ import {
   RawScrapedJob,
   UserJobMeta,
 } from '../types/job';
+import { assessResumeMatch } from './resumeMatch';
 
 export const STORAGE_KEY = 'devprep_hub_store_v1';
 
@@ -216,8 +217,8 @@ export function createDefaultUserMeta(job: RawScrapedJob): UserJobMeta {
   ];
 
   const linkedProjects = aiFocused ? ['kiosk-ai', 'emotion-ml'] : ['kiosk-ai'];
-  const fitScore =
-    commute.tier === 'optimal' ? 4 : commute.tier === 'acceptable' ? 3 : 2;
+  const matchLevel = assessResumeMatch(job).level;
+  const fitScore = matchLevel === 'high' ? 4 : matchLevel === 'related' ? 3 : 2;
 
   return {
     status: normalizeStatus(job.status),

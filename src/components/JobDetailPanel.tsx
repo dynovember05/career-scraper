@@ -25,6 +25,7 @@ import {
 } from '../types/job';
 import { evaluateCommuteFromSosaeul } from '../utils/jobHelpers';
 import { deadlineState } from '../utils/jobFreshness';
+import { assessResumeMatch } from '../utils/resumeMatch';
 
 interface JobDetailPanelProps {
   job: JobItem | null;
@@ -62,6 +63,7 @@ export function JobDetailPanel({
   }
 
   const commute = evaluateCommuteFromSosaeul(job.location);
+  const resumeMatch = assessResumeMatch(job);
   const transitMapUrl = job.address
     ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('소새울역')}&destination=${encodeURIComponent(job.address)}&travelmode=transit`
     : null;
@@ -475,11 +477,28 @@ export function JobDetailPanel({
 
         {activeTab === 'matching' && (
           <div className="matching-content space-y-5">
+            <div className="resume-match-card">
+              <div className="resume-match-heading">
+                <span className={`job-match-badge is-${resumeMatch.level}`}>{resumeMatch.label}</span>
+                <span>이력서 기준 1차 매칭</span>
+              </div>
+              <p>공고 제목·경력 표기와 이력서의 프로젝트·실무 경험을 비교했어요. 합격 가능성이나 필수요건 충족 여부는 원문 확인이 필요합니다.</p>
+              <div className="resume-match-columns">
+                <div>
+                  <strong>연결되는 경험</strong>
+                  <ul>{(resumeMatch.evidence.length ? resumeMatch.evidence : ['제목에서 확인된 직접 연결 경험 없음']).map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+                <div>
+                  <strong>확인할 요건</strong>
+                  <ul>{resumeMatch.toCheck.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+              </div>
+            </div>
             {/* Fit Score & Linked Projects */}
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-xl border border-slate-200 p-4">
                 <div className="text-xs font-bold text-slate-800">
-                  직무 적합도 자가 평가
+                  내 판단 (수동 평가)
                 </div>
                 <div className="mt-2.5 flex items-center gap-1.5">
                   {[1, 2, 3, 4, 5].map((score) => (

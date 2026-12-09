@@ -4,6 +4,7 @@ import { JOB_STATUSES, JobItem } from '../types/job';
 import { evaluateCommuteFromSosaeul } from '../utils/jobHelpers';
 import { deadlineState } from '../utils/jobFreshness';
 import { getCompanyInsight } from '../data/companyInsights';
+import { assessResumeMatch } from '../utils/resumeMatch';
 
 interface JobListPanelProps {
   jobs: JobItem[];
@@ -45,10 +46,15 @@ export function JobListPanel({ jobs, selectedId, onSelect, searchQuery, onSearch
       {jobs.length === 0 ? <div className="list-empty"><p>조건에 맞는 공고가 없어요.</p><button type="button" onClick={() => { onSearchChange(''); onSourceFilterChange('전체'); onStatusFilterChange('전체'); onOnlyGoodCommuteChange(false); onHideExpiredChange(false); }}>필터 초기화</button></div> : jobs.map((job) => {
         const commute = evaluateCommuteFromSosaeul(job.location);
         const insight = getCompanyInsight(job.company);
+        const match = assessResumeMatch(job);
         const expired = deadlineState(job) === 'expired';
         return <button key={job.canonicalUrl} type="button" onClick={() => onSelect(job.canonicalUrl)} aria-current={job.canonicalUrl === selectedId ? 'true' : undefined} className={`job-row ${job.canonicalUrl === selectedId ? 'is-selected' : ''}`}>
           <span className="job-row-top"><span className="job-company">{job.company}</span><span className="job-status"><i aria-hidden="true" />{job.meta.status}</span></span>
           <span className="job-title">{job.title}</span>
+          <span className="job-match-row" title="공고 제목·경력 표기 기준 1차 연관도. 원문 자격요건 확인 필요">
+            <span className={`job-match-badge is-${match.level}`}>{match.label}</span>
+            <span className="job-match-reason">{match.reason}</span>
+          </span>
           <span className="job-row-meta"><span><MapPin size={13} aria-hidden="true" />{job.location}</span><span>{commute.label}</span><span>{expired ? '마감' : job.deadline}</span>{insight && <span>★ {insight.rating.toFixed(1)}</span>}</span>
         </button>;
       })}

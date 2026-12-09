@@ -3,6 +3,7 @@ import { BriefcaseBusiness, ChevronDown, Cloud, Download, ExternalLink, FolderGi
 import { USER_PROFILE } from '../data/profile';
 import { JobItem, ScrapeStatus } from '../types/job';
 import { evaluateCommuteFromSosaeul } from '../utils/jobHelpers';
+import { assessResumeMatch } from '../utils/resumeMatch';
 import { CloudSyncPanel, type CloudStatus } from './CloudSyncPanel';
 
 interface HeaderAndMetricsProps {
@@ -26,6 +27,7 @@ interface HeaderAndMetricsProps {
 export function HeaderAndMetrics({ jobs, lastScrapedAt, scrapeStatus, isLoading, onRefresh, onImportClick, onExportClick, onAddJobClick, cloudConfigured, cloudEmail, cloudStatus, cloudError, onCloudSignIn, onCloudSignOut, onCloudRefresh }: HeaderAndMetricsProps) {
   const [moreOpen, setMoreOpen] = useState(false);
   const commuteCount = jobs.filter((job) => ['optimal', 'acceptable'].includes(evaluateCommuteFromSosaeul(job.location).tier)).length;
+  const highMatchCount = jobs.filter((job) => assessResumeMatch(job).level === 'high').length;
   const activeCount = jobs.filter((job) => ['준비중', '지원완료', '서류합격', '면접', '최종합격'].includes(job.meta.status)).length;
 
   return (
@@ -45,6 +47,7 @@ export function HeaderAndMetrics({ jobs, lastScrapedAt, scrapeStatus, isLoading,
       </div>
       <div className="header-summary" aria-label="취업 준비 현황">
         <span><strong>{jobs.length}</strong>개 공고</span>
+        <span><strong>{highMatchCount}</strong>개 프로젝트 연관</span>
         <span><strong>{commuteCount}</strong>개 통근 가능</span>
         <span><strong>{activeCount}</strong>개 지원 진행</span>
         {cloudEmail && <span className="cloud-sync-indicator"><Cloud size={14} />{cloudStatus === 'saved' ? '동기화됨' : cloudStatus === 'saving' ? '동기화 중' : cloudStatus === 'error' ? '동기화 오류' : '불러오는 중'}</span>}
@@ -61,6 +64,7 @@ export function HeaderAndMetrics({ jobs, lastScrapedAt, scrapeStatus, isLoading,
             <h2>나의 지원 기준</h2>
             <p>{USER_PROFILE.targetRole} · {USER_PROFILE.departureStation} 출발 · {USER_PROFILE.commutePreference}</p>
             <p className="drawer-muted">{USER_PROFILE.targetTracks.join(' · ')}</p>
+            <p className="drawer-muted">이력서: {USER_PROFILE.resumeHighlights.join(' · ')}</p>
           </div>
           <div className="drawer-section">
             <h2>프로젝트</h2>
