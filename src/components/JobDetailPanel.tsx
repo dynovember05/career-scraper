@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { USER_PROFILE } from '../data/profile';
+import { getCompanyInsight } from '../data/companyInsights';
 import {
   ChecklistItem,
   InterviewQA,
@@ -23,6 +24,7 @@ import {
   UserJobMeta,
 } from '../types/job';
 import { evaluateCommuteFromSosaeul } from '../utils/jobHelpers';
+import { deadlineState } from '../utils/jobFreshness';
 
 interface JobDetailPanelProps {
   job: JobItem | null;
@@ -60,6 +62,8 @@ export function JobDetailPanel({
   }
 
   const commute = evaluateCommuteFromSosaeul(job.location);
+  const insight = getCompanyInsight(job.company);
+  const deadline = deadlineState(job);
   const { meta } = job;
   const doneCount = meta.checklist.filter((c) => c.done).length;
   const checkPct =
@@ -247,7 +251,9 @@ export function JobDetailPanel({
               </div>
               <div>
                 <span className="text-slate-400">마감일</span>
-                <p className="mt-1 font-semibold text-slate-900">{job.deadline}</p>
+                <p className={`mt-1 font-semibold ${deadline === 'expired' ? 'text-rose-700' : 'text-slate-900'}`}>
+                  {deadline === 'expired' ? '마감 · ' : ''}{job.deadline}
+                </p>
               </div>
               <div>
                 <span className="text-slate-400">고용형태</span>
@@ -263,6 +269,8 @@ export function JobDetailPanel({
               </div>
             </div>
 
+            {job.quality === 'review' && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">목록만으로 지원 적합성을 확정할 수 없어요: {job.qualityReason}. 원문 자격요건을 확인해 주세요.</p>}
+
             {/* Commute from Sosaeul */}
             <div className="rounded-xl border border-slate-200 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -271,9 +279,10 @@ export function JobDetailPanel({
                   소새울역 기준 통근 분석
                 </h3>
                 <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                  {commute.label} · {commute.estimatedRange}
+                  지역 기반 추정 · {commute.label} · {commute.estimatedRange}
                 </span>
               </div>
+              <p className="mt-2 text-[11px] text-slate-500">공고의 지역명으로 분류한 예상치입니다. 실제 통근은 정확한 주소와 출근 시간으로 확인해 주세요.</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-600">
@@ -310,6 +319,20 @@ export function JobDetailPanel({
                   />
                 </div>
               </div>
+            </div>
+
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-bold text-slate-900">잡플래닛 확인 정보</h4>
+                {insight && <span className="text-slate-500">확인일 {insight.checkedAt}</span>}
+              </div>
+              {insight ? (
+                <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                  <div><div className="text-slate-500">기업 평점 · 리뷰</div><a className="font-semibold text-indigo-700 underline" href={insight.reviewUrl} target="_blank" rel="noreferrer">{insight.rating.toFixed(1)} / 5 · {insight.reviewCount}건{insight.reviewCount < 5 ? ' · 표본 적음' : ''}</a></div>
+                  <div><div className="text-slate-500">개발 직군 연봉</div><a className="font-semibold text-indigo-700 underline" href={insight.salaryUrl} target="_blank" rel="noreferrer">{insight.developerSalary ? `${insight.developerSalary.toLocaleString()}만원` : '공개 수치 확인 불가'}</a></div>
+                  <div><div className="text-slate-500">전체 직원 평균 연봉 · 참고</div><a className="font-semibold text-indigo-700 underline" href={insight.salaryUrl} target="_blank" rel="noreferrer">{insight.overallSalary ? `${insight.overallSalary.toLocaleString()}만원` : '확인 불가'}</a><div className="text-[10px] text-slate-500">국민연금 기준 · 개발 직군/신입 연봉 아님</div></div>
+                </div>
+              ) : <p className="mt-2 text-slate-600">이 회사는 공개 정보와 정확한 회사명 대조가 아직 끝나지 않았어요. 평점·연봉을 확인 후 아래 메모에 기록해 주세요.</p>}
             </div>
 
             {/* Ratings: JobKorea + JobPlanet */}

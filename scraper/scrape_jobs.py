@@ -2,16 +2,20 @@ import argparse
 import hashlib
 import json
 import random
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error as PlaywrightError, TimeoutError as PlaywrightTimeoutError, sync_playwright
+
+from job_quality import classify_job, parse_deadline, remaining_label
 
 KEYWORDS = ["AI 에이전트", "LLM 개발", "백엔드 신입"]
 MAX_PER_KEYWORD = 5
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_FILE = REPO_ROOT / "public" / "jobs_latest.json"
+STATUS_FILE = REPO_ROOT / "public" / "scrape_status.json"
 
 KST = timezone(timedelta(hours=9))
 
@@ -45,6 +49,14 @@ def canonicalize_url(url: str) -> str:
     if "jobkorea.co.kr" in host:
         return f"{parsed.scheme}://{host}{parsed.path.rstrip('/')}"
 
+    if "jumpit.saramin.co.kr" in host:
+        match = re.search(r"/position/(\d+)", parsed.path)
+        if match:
+            return f"https://jumpit.saramin.co.kr/position/{match.group(1)}"
+
+    if "incruit.com" in host and "job" in qs:
+        return f"https://job.incruit.com/jobdb_info/jobpost.asp?job={qs['job'][0]}"
+
     return f"{parsed.scheme}://{host}{parsed.path}" + (
         f"?{parsed.query}" if parsed.query else ""
     )
@@ -56,8 +68,56 @@ def make_stable_id(prefix: str, canonical_url: str) -> str:
     qs = parse_qs(parsed.query)
     if prefix == "saramin" and "rec_idx" in qs:
         return f"saramin-{qs['rec_idx'][0]}"
+    if prefix == "jumpit":
+        match = re.search(r"/position/(\d+)", canonical_url)
+        if match:
+            return f"jumpit-{match.group(1)}"
+    if prefix == "incruit" and "job" in qs:
+        return f"incruit-{qs['job'][0]}"
     digest = hashlib.sha256(canonical_url.encode("utf-8")).hexdigest()[:10]
     return f"{prefix}-{digest}"
+
+
+def navigate_with_retry(page, url: str, wait_until: str, source: str, attempts: int = 3) -> None:
+    """일시적 연결 오류에만 제한적으로 재시도한다."""
+    for attempt in range(1, attempts + 1):
+        try:
+            response = page.goto(url, wait_until=wait_until, timeout=30000)
+            if response and response.status >= 400:
+                raise RuntimeError(f"HTTP {response.status}")
+            return
+        except (PlaywrightError, PlaywrightTimeoutError, RuntimeError) as exc:
+            message = str(exc).splitlines()[0]
+            if attempt == attempts or "HTTP 403" in message or "HTTP 404" in message:
+                raise RuntimeError(f"{source}: {message}") from exc
+            pause = min(8, 2**attempt) + random.uniform(0.2, 0.8)
+            print(f"  [{source}] 연결 재시도 {attempt}/{attempts - 1}: {message}; {pause:.1f}초 대기")
+            time.sleep(pause)
+
+
+def make_job(
+    prefix: str, source: str, company: str, title: str, career: str,
+    location: str, deadline: str, url: str, keyword: str,
+    deadline_date: str | None = None,
+) -> dict:
+    canonical = canonicalize_url(url)
+    quality, quality_reason = classify_job(title, career, location)
+    return {
+        "id": make_stable_id(prefix, canonical),
+        "company": company.strip(),
+        "title": title.strip(),
+        "source": source,
+        "employmentType": career.strip() or "지원자격 확인",
+        "location": location.strip() or "위치 미상",
+        "deadline": deadline.strip() or "마감일 확인",
+        "deadlineDate": deadline_date or parse_deadline(deadline, datetime.now(KST).date()),
+        "url": canonical,
+        "status": "관심",
+        "keyword": keyword,
+        "scrapedAt": now_kst_str(),
+        "quality": quality,
+        "qualityReason": quality_reason,
+    }
 
 
 def scrape_saramin(page, keyword: str, limit: int) -> list[dict]:
@@ -66,14 +126,16 @@ def scrape_saramin(page, keyword: str, limit: int) -> list[dict]:
         "https://www.saramin.co.kr/zf_user/search/recruit"
         f"?searchType=search&searchword={quote(keyword)}&exp_cd=1"
     )
-    page.goto(url, wait_until="domcontentloaded", timeout=30000)
+    navigate_with_retry(page, url, "domcontentloaded", "사람인")
     human_delay()
 
     cards = page.locator(".item_recruit")
-    count = min(cards.count(), limit)
-    print(f"  [사람인] '{keyword}' 감지된 공고: {cards.count()}건 (수집 상한 {count}건)")
+    count = cards.count()
+    print(f"  [사람인] '{keyword}' 감지된 공고: {count}건 (적합 공고 상한 {limit}건)")
 
     for i in range(count):
+        if len(results) >= limit:
+            break
         card = cards.nth(i)
         try:
             title_el = card.locator(".job_tit a").first
@@ -91,21 +153,9 @@ def scrape_saramin(page, keyword: str, limit: int) -> list[dict]:
             career = conditions[1] if len(conditions) >= 2 else "신입"
             deadline = card.locator(".job_date .date").first.inner_text().strip()
 
-            results.append(
-                {
-                    "id": make_stable_id("saramin", canon_url),
-                    "company": company,
-                    "title": title,
-                    "source": "사람인",
-                    "employmentType": career,
-                    "location": location,
-                    "deadline": deadline,
-                    "url": canon_url,
-                    "status": "관심",
-                    "keyword": keyword,
-                    "scrapedAt": now_kst_str(),
-                }
-            )
+            job = make_job("saramin", "사람인", company, title, career, location, deadline, canon_url, keyword)
+            if job["quality"] != "exclude":
+                results.append(job)
         except Exception as e:
             print(f"  [사람인 파싱 스킵] {e}")
 
@@ -118,7 +168,7 @@ def scrape_jobkorea(page, keyword: str, limit: int) -> list[dict]:
         "https://www.jobkorea.co.kr/Search/"
         f"?stext={quote(keyword)}&careerType=1"
     )
-    page.goto(url, wait_until="networkidle", timeout=30000)
+    navigate_with_retry(page, url, "domcontentloaded", "잡코리아")
     human_delay()
 
     raw_cards = page.evaluate(
@@ -153,7 +203,7 @@ def scrape_jobkorea(page, keyword: str, limit: int) -> list[dict]:
       }"""
     )
 
-    print(f"  [잡코리아] '{keyword}' 감지된 공고: {len(raw_cards)}건 (수집 상한 {limit}건)")
+    print(f"  [잡코리아] '{keyword}' 감지된 공고: {len(raw_cards)}건 (적합 공고 상한 {limit}건)")
 
     for card in raw_cards:
         if len(results) >= limit:
@@ -168,7 +218,7 @@ def scrape_jobkorea(page, keyword: str, limit: int) -> list[dict]:
                 continue
 
             # 경력/고용형태 추출 (순수 경력직만 뽑는 공고는 제외)
-            career = "신입/인턴"
+            career = "지원자격 확인"
             for t in texts:
                 if any(k in t for k in ("신입", "경력무관", "인턴", "경력")):
                     if "등록" not in t and "마감" not in t and len(t) <= 15:
@@ -206,24 +256,77 @@ def scrape_jobkorea(page, keyword: str, limit: int) -> list[dict]:
                         deadline = t
                         break
 
-            results.append(
-                {
-                    "id": make_stable_id("jobkorea", canon_url),
-                    "company": company,
-                    "title": title,
-                    "source": "잡코리아",
-                    "employmentType": career,
-                    "location": location,
-                    "deadline": deadline,
-                    "url": canon_url,
-                    "status": "관심",
-                    "keyword": keyword,
-                    "scrapedAt": now_kst_str(),
-                }
-            )
+            job = make_job("jobkorea", "잡코리아", company, title, career, location, deadline, canon_url, keyword)
+            if job["quality"] != "exclude":
+                results.append(job)
         except Exception as e:
             print(f"  [잡코리아 파싱 스킵] {e}")
 
+    return results
+
+
+def scrape_jumpit(page, category: int, limit: int) -> list[dict]:
+    """점핏 공개 개발 직무 목록. 상세 자격은 지원 전 원문 확인이 필요하다."""
+    category_label = {1: "백엔드", 2: "프론트엔드", 3: "풀스택", 8: "AI/ML"}.get(category, "개발")
+    url = f"https://jumpit.saramin.co.kr/positions?jobCategory={category}&sort=recent"
+    navigate_with_retry(page, url, "domcontentloaded", "점핏")
+    page.locator('a[href^="/position/"]').first.wait_for(timeout=10000)
+    cards = page.locator('a[href^="/position/"]')
+    print(f"  [점핏] '{category_label}' 감지된 공고: {cards.count()}건")
+    results: list[dict] = []
+    for card in cards.all():
+        if len(results) >= limit:
+            break
+        try:
+            lines = [line.strip(" ·\t") for line in card.inner_text().splitlines() if line.strip(" ·\t")]
+            if len(lines) < 5:
+                continue
+            deadline, company, title = lines[:3]
+            location = next((line for line in reversed(lines) if line.startswith(("서울", "경기", "인천", "부천"))), "위치 미상")
+            career = next((line for line in reversed(lines) if "신입" in line or "경력" in line or "인턴" in line), "지원자격 확인")
+            href = card.get_attribute("href") or ""
+            if not href.startswith("/position/"):
+                continue
+            date_value = remaining_label(deadline, datetime.now(KST).date()) or None
+            job = make_job(
+                "jumpit", "점핏", company, title, career, location, deadline,
+                f"https://jumpit.saramin.co.kr{href}", category_label, date_value,
+            )
+            if job["quality"] != "exclude":
+                results.append(job)
+        except Exception as exc:
+            print(f"  [점핏 파싱 스킵] {str(exc).splitlines()[0]}")
+    return results
+
+
+def scrape_incruit(page, keyword: str, limit: int) -> list[dict]:
+    """인크루트 공개 검색 목록에서 신입 개발 후보만 추출."""
+    url = f"https://search.incruit.com/list/search.asp?col=job&kw={quote(keyword)}"
+    navigate_with_retry(page, url, "domcontentloaded", "인크루트")
+    cards = page.locator("li.c_col")
+    print(f"  [인크루트] '{keyword}' 감지된 공고: {cards.count()}건")
+    results: list[dict] = []
+    for card in cards.all():
+        if len(results) >= limit:
+            break
+        try:
+            title_link = card.locator('a[href*="jobpost.asp?job="]').first
+            if title_link.count() == 0:
+                continue
+            title = title_link.inner_text().strip()
+            company = card.locator(".cell_first .cpname").first.inner_text().strip()
+            conditions = [x.inner_text().strip() for x in card.locator(".cell_mid .cl_md span").all()]
+            location = conditions[0] if conditions else "위치 미상"
+            career = next((x for x in conditions if "신입" in x or "경력" in x or "인턴" in x or "무관" in x), "지원자격 확인")
+            deadline = card.locator(".cell_last .cl_btm span").first.inner_text().strip() or "마감일 확인"
+            job = make_job(
+                "incruit", "인크루트", company, title, career, location, deadline,
+                title_link.get_attribute("href") or "", keyword,
+            )
+            if job["quality"] != "exclude":
+                results.append(job)
+        except Exception as exc:
+            print(f"  [인크루트 파싱 스킵] {str(exc).splitlines()[0]}")
     return results
 
 
@@ -244,18 +347,44 @@ def merge_jobs(existing: list[dict], fresh: list[dict], max_total: int = 120) ->
     seen_urls: set[str] = set()
 
     for item in fresh:
+        quality, reason = classify_job(
+            str(item.get("title", "")), str(item.get("employmentType", "")),
+            str(item.get("location", "")),
+        )
+        if quality == "exclude":
+            continue
         key = canonicalize_url(item.get("url", ""))
         if not key or key in seen_urls:
             continue
         seen_urls.add(key)
-        merged.append(item)
+        normalized = dict(item)
+        normalized["quality"] = quality
+        normalized["qualityReason"] = reason
+        merged.append(normalized)
 
     for item in existing:
+        quality, reason = classify_job(
+            str(item.get("title", "")), str(item.get("employmentType", "")),
+            str(item.get("location", "")),
+        )
+        if quality == "exclude":
+            continue
         key = canonicalize_url(item.get("url", ""))
         if not key or key in seen_urls:
             continue
         seen_urls.add(key)
-        merged.append(item)
+        preserved = dict(item)
+        preserved["url"] = key
+        preserved["quality"] = quality
+        preserved["qualityReason"] = reason
+        if not preserved.get("deadlineDate"):
+            scraped = str(preserved.get("scrapedAt", ""))[:10]
+            try:
+                reference = datetime.fromisoformat(scraped).date()
+            except ValueError:
+                reference = datetime.now(KST).date()
+            preserved["deadlineDate"] = parse_deadline(str(preserved.get("deadline", "")), reference)
+        merged.append(preserved)
 
     return merged[:max_total]
 
@@ -265,10 +394,33 @@ def main(
     keywords: list[str] | None = None,
     max_per_keyword: int = MAX_PER_KEYWORD,
     output_path: Path = OUTPUT_FILE,
+    status_path: Path = STATUS_FILE,
 ) -> None:
     target_keywords = keywords or KEYWORDS
     fresh_jobs: list[dict] = []
     seen_urls: set[str] = set()
+    source_stats: dict[str, dict] = {
+        label: {"attempts": 0, "fetched": 0, "accepted": 0, "errors": []}
+        for label in ("사람인", "잡코리아", "점핏", "인크루트")
+    }
+
+    def collect(label: str, callback, *args) -> None:
+        source_stats[label]["attempts"] += 1
+        try:
+            items = callback(*args)
+            source_stats[label]["fetched"] += len(items)
+            for item in items:
+                if item.get("quality") == "exclude":
+                    continue
+                canon = canonicalize_url(item.get("url", ""))
+                if canon and canon not in seen_urls:
+                    seen_urls.add(canon)
+                    fresh_jobs.append(item)
+                    source_stats[label]["accepted"] += 1
+        except Exception as exc:
+            message = str(exc).splitlines()[0][:280]
+            print(f"[수집 오류 - {label}] {message}")
+            source_stats[label]["errors"].append(message)
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=not headed)
@@ -282,21 +434,30 @@ def main(
 
         for kw in target_keywords:
             print(f"=== 키워드 수집 시작: {kw} ===")
-            for fn in (scrape_saramin, scrape_jobkorea):
-                try:
-                    items = fn(page, kw, max_per_keyword)
-                    for item in items:
-                        canon = canonicalize_url(item.get("url", ""))
-                        if canon and canon not in seen_urls:
-                            seen_urls.add(canon)
-                            fresh_jobs.append(item)
-                except Exception as e:
-                    print(f"[수집 오류 - {fn.__name__}] {e}")
+            for label, fn in (("사람인", scrape_saramin), ("잡코리아", scrape_jobkorea)):
+                collect(label, fn, page, kw, max_per_keyword)
                 human_delay(1.5, 3.0)
+
+        for category in (1, 2, 3, 8):
+            collect("점핏", scrape_jumpit, page, category, max_per_keyword)
+            human_delay(1.5, 3.0)
+
+        for keyword in ("백엔드 신입", "프론트엔드 신입", "AI 개발 신입"):
+            collect("인크루트", scrape_incruit, page, keyword, max_per_keyword)
+            human_delay(1.5, 3.0)
 
         browser.close()
 
     existing_jobs = load_existing_jobs(output_path)
+    status = {
+        "checkedAt": now_kst_str(),
+        "freshCount": len(fresh_jobs),
+        "previousCount": len(existing_jobs),
+        "sources": source_stats,
+        "dataPreserved": not fresh_jobs and bool(existing_jobs),
+    }
+    status_path.parent.mkdir(parents=True, exist_ok=True)
+    status_path.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if not fresh_jobs and existing_jobs:
         print(
             "[경고] 이번 실행에서 새로 수집된 공고가 0건입니다 "
@@ -338,10 +499,17 @@ if __name__ == "__main__":
         default=OUTPUT_FILE,
         help="저장할 JSON 파일 경로",
     )
+    parser.add_argument(
+        "--status-output",
+        type=Path,
+        default=STATUS_FILE,
+        help="사이트별 수집 상태 JSON 저장 경로",
+    )
     args = parser.parse_args()
     main(
         headed=args.headed,
         keywords=args.keywords,
         max_per_keyword=args.max_per_keyword,
         output_path=args.output,
+        status_path=args.status_output,
     )

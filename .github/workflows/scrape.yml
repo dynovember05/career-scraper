@@ -11,7 +11,7 @@ on:
         default: '5'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   scrape:
@@ -36,16 +36,5 @@ jobs:
       - name: Run job scraper
         run: |
           MAX_PER_KW="${{ github.event.inputs.max_per_keyword || '5' }}"
-          python scraper/scrape_jobs.py --max-per-keyword "$MAX_PER_KW"
-
-      - name: Commit and push updated jobs_latest.json
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet public/jobs_latest.json; then
-            echo "변경된 공고 데이터가 없어 커밋을 건너뜁니다."
-          else
-            git add public/jobs_latest.json
-            git commit -m "chore(jobs): update public/jobs_latest.json ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
-            git push
-          fi
+          python scraper/scrape_jobs.py --max-per-keyword "$MAX_PER_KW" --output /tmp/jobs_latest.json --status-output /tmp/scrape_status.json
+          cat /tmp/scrape_status.json

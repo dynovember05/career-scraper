@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-12-09 11:34",
+  "freshCount": 7,
+  "previousCount": 27,
+  "sources": {
+    "사람인": {
+      "attempts": 3,
+      "fetched": 0,
+      "accepted": 0,
+      "errors": [
+        "사람인: Page.goto: Timeout 30000ms exceeded.",
+        "사람인: Page.goto: Timeout 30000ms exceeded.",
+        "사람인: Page.goto: Timeout 30000ms exceeded."
+      ]
+    },
+    "잡코리아": {
+      "attempts": 3,
+      "fetched": 2,
+      "accepted": 2,
+      "errors": []
+    },
+    "점핏": {
+      "attempts": 4,
+      "fetched": 3,
+      "accepted": 2,
+      "errors": []
+    },
+    "인크루트": {
+      "attempts": 3,
+      "fetched": 6,
+      "accepted": 3,
+      "errors": []
+    }
+  },
+  "dataPreserved": false
+}

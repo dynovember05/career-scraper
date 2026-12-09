@@ -14,12 +14,13 @@ import {
   Upload,
 } from 'lucide-react';
 import { USER_PROFILE } from '../data/profile';
-import { JobItem } from '../types/job';
+import { JobItem, ScrapeStatus } from '../types/job';
 import { evaluateCommuteFromSosaeul } from '../utils/jobHelpers';
 
 interface HeaderAndMetricsProps {
   jobs: JobItem[];
   lastScrapedAt: string | null;
+  scrapeStatus: ScrapeStatus | null;
   isLoading: boolean;
   onRefresh: () => void;
   onImportClick: () => void;
@@ -30,6 +31,7 @@ interface HeaderAndMetricsProps {
 export function HeaderAndMetrics({
   jobs,
   lastScrapedAt,
+  scrapeStatus,
   isLoading,
   onRefresh,
   onImportClick,
@@ -124,6 +126,18 @@ export function HeaderAndMetrics({
             </button>
           </div>
         </div>
+
+        {scrapeStatus && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+            <span>수집 확인: {scrapeStatus.checkedAt} KST</span>
+            {Object.entries(scrapeStatus.sources).map(([name, source]) => (
+              <span key={name} className={`rounded-full px-2 py-0.5 ${source.errors.length ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
+                {name} {source.accepted}건{source.errors.length ? ` · 오류 ${source.errors.length}` : ''}
+              </span>
+            ))}
+            {scrapeStatus.dataPreserved && <span className="text-amber-700">이번 수집 0건 · 이전 데이터 유지</span>}
+          </div>
+        )}
 
         {/* Profile summary strip */}
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3">

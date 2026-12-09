@@ -26,6 +26,14 @@ export function canonicalizeUrl(url: string): string {
     if (host.includes('jobkorea.co.kr')) {
       return `${parsed.protocol}//${host}${parsed.pathname.replace(/\/$/, '')}`;
     }
+    if (host === 'jumpit.saramin.co.kr') {
+      const match = parsed.pathname.match(/^\/position\/(\d+)/);
+      if (match) return `https://jumpit.saramin.co.kr/position/${match[1]}`;
+    }
+    if (host.endsWith('incruit.com')) {
+      const job = parsed.searchParams.get('job');
+      if (job) return `https://job.incruit.com/jobdb_info/jobpost.asp?job=${job}`;
+    }
     return `${parsed.protocol}//${host}${parsed.pathname}${parsed.search}`;
   } catch {
     return url.trim();
@@ -134,7 +142,7 @@ export function createDefaultUserMeta(job: RawScrapedJob): UserJobMeta {
     ? [
         'LangGraph 기반 AI 점원형 음성 대화 키오스크 팀장 및 시스템 통합 경험',
         'FastAPI + Spring 멀티 백엔드 및 Realtime 음성 파이프라인 구축',
-        'Python 기반 얼굴 랜드마크(478좌표) 신경망 분류 모델(Emotion_ML) 직접 구현',
+        'Python 기반 얼굴 랜드마크(478좌표) 감정 분류 모델(Emotion_ML) 프로젝트 경험',
       ]
     : [
         'React/TypeScript + Spring + FastAPI 풀스택·백엔드 통합 아키텍처 경험',

@@ -1,66 +1,39 @@
 # DevPrep Hub
 
-사람인·잡코리아 신입/채용형 인턴 공고를 **Playwright + GitHub Actions**로 매일 자동 수집하고, **React(Vite) + GitHub Pages** 대시보드에서 통근 조건(소새울역 기준)·기업 평점·스펙 매칭·체크리스트·면접 노트를 한곳에서 관리하는 개인 취업 준비 웹 서비스입니다.
+[라이브 대시보드](https://dynovember05.github.io/career-scraper/) · [GitHub 저장소](https://github.com/dynovember05/career-scraper)
 
-## 프로젝트 구조
+소새울역 통근권의 신입·인턴 웹/백엔드/AI 개발 공고를 관리하는 개인 대시보드입니다. 사람인·잡코리아·점핏·인크루트의 공개 검색 목록을 로컬 macOS Playwright로 확인하고, GitHub Pages에 정적 데이터와 React 화면을 배포합니다.
 
-```text
-devprep-hub/
-├── .github/workflows/
-│   ├── scrape.yml          # 매일 오전 8시(KST) Playwright 자동 수집 & 커밋
-│   └── deploy.yml          # main 푸시 / 수집 완료 시 GitHub Pages 자동 배포
-├── public/
-│   └── jobs_latest.json    # 자동 수집된 최신 공고 데이터
-├── scraper/
-│   ├── requirements.txt
-│   └── scrape_jobs.py      # 사람인·잡코리아 Playwright 수집기 (URL 중복 제거/병합)
-└── src/                    # React + TypeScript + Tailwind CSS 대시보드
-```
+## 운영 구조
 
-## 1. 로컬 실행
+- `scraper/scrape_jobs.py`: 4개 사이트 수집, 재시도, 개발 직무·지역·경력 필터, URL 중복 제거, 기존 공고 병합. 수집 0건이면 기존 공고를 보존합니다.
+- `public/jobs_latest.json`: 공고 목록. `public/scrape_status.json`: 마지막 실행의 사이트별 수집 건수와 오류. 오류가 있어도 다른 출처는 계속 수집합니다.
+- `scraper/sync_jobs.sh`: 로컬 수집 후 변경된 두 JSON을 `main`에 커밋·푸시합니다. 등록된 macOS `launchd`가 매일 08:00 KST에 실행합니다. 맥북 전원이 꺼져 있으면 실행되지 않습니다.
+- `.github/workflows/deploy.yml`: `main` 푸시 시 Vite 빌드 후 GitHub Pages 배포. `.github/workflows/scrape.yml`: 해외 IP 차단을 점검하는 수동 진단용이며 데이터는 푸시하지 않습니다.
 
-### 프론트엔드 실행
+## 실행
+
 ```bash
-npm install
+npm ci
 npm run dev
-```
-브라우저에서 `http://localhost:5173` 접속 시 `public/jobs_latest.json`을 자동으로 불러옵니다.
-지원 상태, 통근 시간, 잡코리아/잡플래닛 평점, 스펙 매칭, 체크리스트, 면접 답변 초안은 브라우저 `localStorage`에 자동 저장됩니다.
-
-### Playwright 수집기 로컬 실행
-```bash
 python3 -m venv scraper/.venv
-source scraper/.venv/bin/activate
-pip install -r scraper/requirements.txt
-playwright install chromium
-
-# 헤드리스 실행 (결과는 public/jobs_latest.json에 병합 저장)
-python scraper/scrape_jobs.py
-
-# 브라우저 창을 띄워 동작 확인
-python scraper/scrape_jobs.py --headed
+scraper/.venv/bin/pip install -r scraper/requirements.txt
+scraper/.venv/bin/playwright install chromium
+scraper/.venv/bin/python scraper/scrape_jobs.py
 ```
 
-## 2. GitHub 저장소 연결 & 자동 배포 설정
+기존 Playwright 가상환경이 있으면 `scraper/sync_jobs.sh`가 이를 자동 사용합니다. 수동 운영은 `scraper/sync_jobs.sh`를 실행하면 됩니다. 로그는 `scraper/sync.log`에 남습니다.
 
-- 저장소: `https://github.com/dynovember05/career-scraper`
-- 배포 주소 (GitHub Pages): `https://dynovember05.github.io/career-scraper/`
+## 데이터 읽는 법
 
-1. 로컬 변경 사항 푸시:
-   ```bash
-   git add .
-   git commit -m "chore: update"
-   git push origin main
-   ```
-2. **GitHub Pages 활성화:**
-   - [Settings → Pages](https://github.com/dynovember05/career-scraper/settings/pages) → **Build and deployment → Source**를 **GitHub Actions**로 선택
-3. **GitHub Actions 권한 확인:**
-   - [Settings → Actions → General](https://github.com/dynovember05/career-scraper/settings/actions) → **Workflow permissions**가 **Read and write permissions**인지 확인 (워크플로우 파일에도 `contents: write`가 명시되어 있습니다)
+- `목록 기준 적합`은 검색 카드에 보이는 제목·경력·근무지만 사용한 1차 분류입니다. `자격 확인 필요`는 원문을 확인해야 합니다. 마감일이 날짜로 확인되는 공고는 마감 시 목록에서 기본적으로 숨기며, 토글로 다시 볼 수 있습니다.
+- 소새울역 통근 등급과 시간대는 **지역명 기반 추정**입니다. 상세 주소·출근 시각을 반영한 실측 시간이 아닙니다. 확인한 통근 시간은 공고별 메모에 기록합니다.
+- 잡플래닛 기업 평점·리뷰 수와 전체 직원 평균 연봉은 회사명을 대조해 공개 페이지에서 수동 확인한 일부 회사에만 표시합니다. 각 수치에는 출처 링크와 확인 날짜가 있습니다. `전체 직원 평균 연봉`은 국민연금 데이터이며 **개발 직군 또는 신입 연봉이 아닙니다**. 회사별 개발 직군 연봉이 공개 화면에서 확인되지 않으면 `공개 수치 확인 불가`로 표시합니다. 잡플래닛 자동 수집은 하지 않습니다.
+- 지원 상태·체크리스트·평점 메모 등 개인 데이터는 해당 브라우저의 `localStorage`에 저장됩니다. 다른 기기에서 쓰려면 JSON 백업/복원을 사용하세요.
 
-## 3. 해외 IP 차단 여부 테스트 (`Run workflow`)
+## 검증
 
-1. GitHub 저장소 **Actions** 탭 → 좌측 **Daily Job Scraper** 클릭
-2. 우측 **Run workflow** 버튼 클릭 → 실행 로그에서 **Run job scraper** 단계 확인:
-   - `[사람인] 'AI 에이전트' 감지된 공고: N건` / `[잡코리아] ... 감지된 공고: N건` 확인
-   - 만약 해외(GitHub Actions Ubuntu 러너) IP에서 특정 사이트가 차단되어 0건이 나오더라도 기존 `public/jobs_latest.json`을 덮어쓰지 않고 보존하도록 안전장치가 적용되어 있습니다.
-3. 수집 완료 후 커밋이 생성되면 **Deploy to GitHub Pages** 워크플로우가 이어서 자동 실행되어 사이트가 갱신됩니다.
+```bash
+python3 -m unittest discover -s scraper -p 'test_*.py'
+npm run build
+```

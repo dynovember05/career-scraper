@@ -3,7 +3,8 @@ import { AddJobModal } from './components/AddJobModal';
 import { HeaderAndMetrics } from './components/HeaderAndMetrics';
 import { JobDetailPanel } from './components/JobDetailPanel';
 import { JobListPanel } from './components/JobListPanel';
-import { LocalStoreData, RawScrapedJob, UserJobMeta } from './types/job';
+import { LocalStoreData, RawScrapedJob, ScrapeStatus, UserJobMeta } from './types/job';
+import { deadlineState } from './utils/jobFreshness';
 import {
   canonicalizeUrl,
   createDefaultUserMeta,
@@ -15,6 +16,7 @@ import {
 
 export default function App() {
   const [scrapedJobs, setScrapedJobs] = useState<RawScrapedJob[]>([]);
+  const [scrapeStatus, setScrapeStatus] = useState<ScrapeStatus | null>(null);
   const [store, setStore] = useState<LocalStoreData>(() => loadLocalStore());
   const [isLoading, setIsLoading] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -24,6 +26,7 @@ export default function App() {
   const [sourceFilter, setSourceFilter] = useState('전체');
   const [statusFilter, setStatusFilter] = useState('전체');
   const [onlyGoodCommute, setOnlyGoodCommute] = useState(false);
+  const [hideExpired, setHideExpired] = useState(true);
   const [addModalOpen, setAddModalOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -50,6 +53,8 @@ export default function App() {
             showToast(`최신 공고 ${data.length}건을 불러왔습니다.`);
           }
         }
+        const statusRes = await fetch(`${import.meta.env.BASE_URL}scrape_status.json`, { cache: 'no-store' });
+        if (statusRes.ok) setScrapeStatus((await statusRes.json()) as ScrapeStatus);
       } catch (err) {
         console.error('jobs_latest.json 로드 실패:', err);
         if (notify) {
@@ -85,6 +90,7 @@ export default function App() {
         const tier = evaluateCommuteFromSosaeul(job.location).tier;
         if (tier !== 'optimal' && tier !== 'acceptable') return false;
       }
+      if (hideExpired && deadlineState(job) === 'expired') return false;
       if (!q) return true;
       return (
         job.company.toLowerCase().includes(q) ||
@@ -93,20 +99,15 @@ export default function App() {
         job.keyword.toLowerCase().includes(q)
       );
     });
-  }, [allJobs, searchQuery, sourceFilter, statusFilter, onlyGoodCommute]);
+  }, [allJobs, searchQuery, sourceFilter, statusFilter, onlyGoodCommute, hideExpired]);
 
   useEffect(() => {
-    if (
-      !selectedId ||
-      !allJobs.some((item) => item.canonicalUrl === selectedId)
-    ) {
-      if (filteredJobs.length > 0) {
-        setSelectedId(filteredJobs[0].canonicalUrl);
-      } else if (allJobs.length > 0) {
-        setSelectedId(allJobs[0].canonicalUrl);
-      }
+    if (filteredJobs.length > 0 && !filteredJobs.some((item) => item.canonicalUrl === selectedId)) {
+      setSelectedId(filteredJobs[0].canonicalUrl);
+    } else if (filteredJobs.length === 0 && selectedId !== null) {
+      setSelectedId(null);
     }
-  }, [allJobs, filteredJobs, selectedId]);
+  }, [filteredJobs, selectedId]);
 
   const selectedJob = useMemo(
     () => allJobs.find((j) => j.canonicalUrl === selectedId) ?? null,
@@ -224,6 +225,7 @@ export default function App() {
       <HeaderAndMetrics
         jobs={allJobs}
         lastScrapedAt={lastScrapedAt}
+        scrapeStatus={scrapeStatus}
         isLoading={isLoading}
         onRefresh={() => void fetchLatestJobs(true)}
         onImportClick={() => fileInputRef.current?.click()}
@@ -254,6 +256,9 @@ export default function App() {
               onStatusFilterChange={setStatusFilter}
               onlyGoodCommute={onlyGoodCommute}
               onOnlyGoodCommuteChange={setOnlyGoodCommute}
+              hideExpired={hideExpired}
+              onHideExpiredChange={setHideExpired}
+              sources={['전체', ...Array.from(new Set(allJobs.map((job) => job.source)))]}
             />
           </div>
 

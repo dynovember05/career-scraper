@@ -1,6 +1,8 @@
 import { Calendar, MapPin, Search, SlidersHorizontal } from 'lucide-react';
 import { JOB_STATUSES, JobItem, JobStatus } from '../types/job';
 import { evaluateCommuteFromSosaeul } from '../utils/jobHelpers';
+import { deadlineState } from '../utils/jobFreshness';
+import { getCompanyInsight } from '../data/companyInsights';
 
 interface JobListPanelProps {
   jobs: JobItem[];
@@ -14,6 +16,9 @@ interface JobListPanelProps {
   onStatusFilterChange: (val: string) => void;
   onlyGoodCommute: boolean;
   onOnlyGoodCommuteChange: (val: boolean) => void;
+  hideExpired: boolean;
+  onHideExpiredChange: (val: boolean) => void;
+  sources: string[];
 }
 
 const STATUS_BADGE_STYLES: Record<JobStatus, string> = {
@@ -45,8 +50,10 @@ export function JobListPanel({
   onStatusFilterChange,
   onlyGoodCommute,
   onOnlyGoodCommuteChange,
+  hideExpired,
+  onHideExpiredChange,
+  sources,
 }: JobListPanelProps) {
-  const sources = ['전체', '사람인', '잡코리아', '직접추가'];
 
   return (
     <aside className="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs lg:h-[calc(100vh-270px)] lg:min-h-[580px]">
@@ -111,6 +118,10 @@ export function JobListPanel({
             />
             소새울역 통근권만
           </label>
+          <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-700">
+            <input type="checkbox" checked={hideExpired} onChange={(e) => onHideExpiredChange(e.target.checked)} />
+            마감 공고 숨기기
+          </label>
         </div>
 
         <div className="text-[11px] font-medium text-slate-500">
@@ -135,6 +146,8 @@ export function JobListPanel({
             const commute = evaluateCommuteFromSosaeul(job.location);
             const doneCount = job.meta.checklist.filter((c) => c.done).length;
             const totalCount = job.meta.checklist.length;
+            const deadline = deadlineState(job);
+            const insight = getCompanyInsight(job.company);
 
             return (
               <button
@@ -186,8 +199,10 @@ export function JobListPanel({
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <Calendar className="h-3 w-3 text-slate-400" />
-                    {job.deadline}
+                    {deadline === 'expired' ? `마감 · ${job.deadline}` : job.deadline}
                   </span>
+                  {job.quality === 'review' && <span className="rounded bg-amber-50 px-1.5 py-0.5 text-amber-700">자격 확인 필요</span>}
+                  {insight && <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-700">잡플래닛 {insight.rating.toFixed(1)} · 리뷰 {insight.reviewCount}</span>}
                 </div>
 
                 <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">

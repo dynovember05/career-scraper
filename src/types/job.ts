@@ -29,6 +29,16 @@ export interface RawScrapedJob {
   status: string;
   keyword: string;
   scrapedAt: string;
+  deadlineDate?: string | null;
+  quality?: 'matched' | 'review' | 'exclude';
+  qualityReason?: string;
+}
+
+export interface ScrapeStatus {
+  checkedAt: string;
+  freshCount: number;
+  dataPreserved: boolean;
+  sources: Record<string, { attempts: number; fetched: number; accepted: number; errors: string[] }>;
 }
 
 export interface ChecklistItem {
