@@ -10,8 +10,8 @@
 - Domain: productivity
 - Page type: dashboard
 - Brand recipe: calm-consumer
-- Palette recipe: warm-clay-commerce
-- Generated palette: #753E4B · light · calm · tonal
+- Palette recipe: civic-blue
+- Generated palette: #0060C1 · light · balanced · adjacent
 - Aesthetic profile: none
 
 Read this bundle before implementation. The agent execution contract is operational; method authority then runs core → grammar → adapter → domain/page → brand recipe → palette recipe → profile → lock → compact craft baseline, with the earlier method layer winning conflicts. Run the code gate and rendered visual gate.
@@ -266,27 +266,27 @@ Sizes, colors, component names, and motion seeds below are contextual starting p
 
 ---
 
-### warm-clay-commerce
+### civic-blue
 
-- Name: Warm clay commerce
+- Name: Civic blue
 - Mode: light
-- Best for: Commerce, hospitality, booking, and human service brands
-- Recipe bias: commerce-operator, calm-consumer
-- Semantic roles: background=#FFF8F2 · surface=#FFFFFF · chrome=#2B201B · foreground=#2B201B · mutedForeground=#6B5549 · chromeForeground=#FFF8F2 · border=#DCCBC0 · primary=#A64005 · primaryForeground=#FFFFFF · accent=#6441C4 · accentForeground=#FFFFFF · focus=#1D5FD0 · success=#187451 · successForeground=#FFFFFF · warning=#8A5700 · warningForeground=#FFFFFF · danger=#B42318 · dangerForeground=#FFFFFF
-- Usage: Let product imagery and warm paper carry identity. Clay marks purchase intent; violet is reserved for saved or personalized context.
-- Generated-media anchors: #FFF8F2, #A64005, #2B201B
-- Avoid in generated media: orange sale walls, high-saturation red urgency, generic purple gradient
+- Best for: Public services, regulated applications, and consequential workflows
+- Recipe bias: public-service, enterprise-workbench
+- Semantic roles: background=#F3F5F7 · surface=#FFFFFF · chrome=#003078 · foreground=#0B0C0C · mutedForeground=#4C6272 · chromeForeground=#FFFFFF · border=#B1B4B6 · primary=#1D5F91 · primaryForeground=#FFFFFF · accent=#00703C · accentForeground=#FFFFFF · focus=#B45F06 · success=#00703C · successForeground=#FFFFFF · warning=#8A5700 · warningForeground=#FFFFFF · danger=#B42318 · dangerForeground=#FFFFFF
+- Usage: Use blue for institution and primary action, green only for confirmed success, and amber focus with a visible outline. Pair every status with text.
+- Generated-media anchors: #003078, #F3F5F7, #00703C
+- Avoid in generated media: pastel minimalism, glass navigation, color-only status
 - Re-run deterministic contrast validation after any project override.
 
 ## Generated semantic palette override
 
-- Key color: #753E4B
+- Key color: #0060C1
 - Mode: light
-- Character: calm
-- Harmony: tonal
-- Surface temperature: warm
-- Semantic roles: background=#F8F2ED · surface=#FFFCF9 · chrome=#E7E0D9 · foreground=#0D0B09 · mutedForeground=#534F4C · chromeForeground=#0D0B09 · border=#C1B9B1 · primary=#814B57 · primaryForeground=#FEFBF9 · accent=#7E496B · accentForeground=#FEFBF9 · focus=#7E496B · success=#006425 · successForeground=#FEFBF9 · warning=#6E4B00 · warningForeground=#FEFBF9 · danger=#902824 · dangerForeground=#FEFBF9
-- Contrast gates: foreground/background=17.7:1 · mutedForeground/background=7.3:1 · foreground/surface=19.22:1 · chromeForeground/chrome=15.03:1 · primaryForeground/primary=6.62:1 · accentForeground/accent=6.68:1 · successForeground/success=7.15:1 · warningForeground/warning=7.63:1 · dangerForeground/danger=8.1:1 · focus/background=6.2:1 · focus/surface=6.73:1
+- Character: balanced
+- Harmony: adjacent
+- Surface temperature: cool
+- Semantic roles: background=#ECF5FD · surface=#FAFDFF · chrome=#D8E3EC · foreground=#090C0E · mutedForeground=#4B5055 · chromeForeground=#090C0E · border=#B1BCC7 · primary=#1161BB · primaryForeground=#F9FCFF · accent=#6A44A7 · accentForeground=#F9FCFF · focus=#6A44A7 · success=#006425 · successForeground=#F9FCFF · warning=#6E4B00 · warningForeground=#F9FCFF · danger=#902824 · dangerForeground=#F9FCFF
+- Contrast gates: foreground/background=17.79:1 · mutedForeground/background=7.39:1 · foreground/surface=19.2:1 · chromeForeground/chrome=15.06:1 · primaryForeground/primary=5.91:1 · accentForeground/accent=6.8:1 · successForeground/success=7.16:1 · warningForeground/warning=7.64:1 · dangerForeground/danger=8.11:1 · focus/background=6.35:1 · focus/surface=6.86:1
 - Allocation follows the task and approved color roles; there is no universal surface-area percentage for canvas, structure, or accent emphasis.
 - This override replaces the recipe hex values while preserving its product posture and semantic restrictions.
 - Components consume semantic roles. Raw ramp values remain reference tokens.
@@ -301,12 +301,12 @@ Sizes, colors, component names, and motion seeds below are contextual starting p
 - Output grammar: consumer-service
 - Grammar fallback: consumer-service
 - Brand recipe: calm-consumer
-- Palette recipe: warm-clay-commerce
-- Key color: #753E4B
-- Palette character: calm
+- Palette recipe: civic-blue
+- Key color: #0060C1
+- Palette character: balanced
 - Palette mode: light
-- Palette harmony: tonal
-- Surface temperature: warm
+- Palette harmony: adjacent
+- Surface temperature: cool
 - Aesthetic profile: none
 
 ---

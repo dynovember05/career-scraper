@@ -139,7 +139,7 @@ export function JobDetailPanel({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-bold text-indigo-700">{job.company}</span>
+              <span className="font-bold text-blue-700">{job.company}</span>
               <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
                 {job.source}
               </span>
@@ -162,7 +162,7 @@ export function JobDetailPanel({
                   status: e.target.value as JobStatus,
                 }))
               }
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none"
             >
               {JOB_STATUSES.map((st) => (
                 <option key={st} value={st}>
@@ -309,7 +309,7 @@ export function JobDetailPanel({
                       }))
                     }
                     placeholder="예: 42분 (서해선+9호선)"
-                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -326,7 +326,7 @@ export function JobDetailPanel({
                       }))
                     }
                     placeholder="환승 횟수, 재택/유연근무 여부 등"
-                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -335,16 +335,16 @@ export function JobDetailPanel({
 
             <details>
             <summary>기업 정보·평점 <span>{insight ? `리뷰 ${insight.reviewCount}건` : '확인 필요'}</span></summary>
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 text-xs">
+            <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="font-bold text-slate-900">잡플래닛 확인 정보</h4>
                 {insight && <span className="text-slate-500">확인일 {insight.checkedAt}</span>}
               </div>
               {insight ? (
                 <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                  <div><div className="text-slate-500">기업 평점 · 리뷰</div><a className="font-semibold text-indigo-700 underline" href={insight.reviewUrl} target="_blank" rel="noreferrer">{insight.rating.toFixed(1)} / 5 · {insight.reviewCount}건{insight.reviewCount < 5 ? ' · 표본 적음' : ''}</a></div>
-                  <div><div className="text-slate-500">개발 직군 연봉</div><a className="font-semibold text-indigo-700 underline" href={insight.salaryUrl} target="_blank" rel="noreferrer">{insight.developerSalary ? `${insight.developerSalary.toLocaleString()}만원` : '공개 수치 확인 불가'}</a></div>
-                  <div><div className="text-slate-500">전체 직원 평균 연봉 · 참고</div><a className="font-semibold text-indigo-700 underline" href={insight.salaryUrl} target="_blank" rel="noreferrer">{insight.overallSalary ? `${insight.overallSalary.toLocaleString()}만원` : '확인 불가'}</a><div className="text-[10px] text-slate-500">국민연금 기준 · 개발 직군/신입 연봉 아님</div></div>
+                  <div><div className="text-slate-500">기업 평점 · 리뷰</div><a className="font-semibold text-blue-700 underline" href={insight.reviewUrl} target="_blank" rel="noreferrer">{insight.rating.toFixed(1)} / 5 · {insight.reviewCount}건{insight.reviewCount < 5 ? ' · 표본 적음' : ''}</a></div>
+                  <div><div className="text-slate-500">개발 직군 연봉</div><a className="font-semibold text-blue-700 underline" href={insight.salaryUrl} target="_blank" rel="noreferrer">{insight.developerSalary ? `${insight.developerSalary.toLocaleString()}만원` : '공개 수치 확인 불가'}</a></div>
+                  <div><div className="text-slate-500">전체 직원 평균 연봉 · 참고</div><a className="font-semibold text-blue-700 underline" href={insight.salaryUrl} target="_blank" rel="noreferrer">{insight.overallSalary ? `${insight.overallSalary.toLocaleString()}만원` : '확인 불가'}</a><div className="text-[10px] text-slate-500">국민연금 기준 · 개발 직군/신입 연봉 아님</div></div>
                 </div>
               ) : <p className="mt-2 text-slate-600">이 회사는 공개 정보와 정확한 회사명 대조가 아직 끝나지 않았어요. 평점·연봉을 확인 후 아래 메모에 기록해 주세요.</p>}
             </div>
@@ -366,7 +366,7 @@ export function JobDetailPanel({
                       }))
                     }
                     placeholder="예: 3.8 / 5.0"
-                    className="w-28 rounded-lg border border-slate-200 px-2.5 py-1 text-right text-xs font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none"
+                    className="w-28 rounded-lg border border-slate-200 px-2.5 py-1 text-right text-xs font-semibold text-slate-900 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
                 <textarea
@@ -379,7 +379,7 @@ export function JobDetailPanel({
                     }))
                   }
                   placeholder="잡코리아 기업 리뷰 요약 (연봉, 분위기, 워라밸)"
-                  className="mt-2.5 w-full rounded-lg border border-slate-200 p-2.5 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="mt-2.5 w-full rounded-lg border border-slate-200 p-2.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
@@ -398,7 +398,7 @@ export function JobDetailPanel({
                       }))
                     }
                     placeholder="예: 3.5 / 5.0"
-                    className="w-28 rounded-lg border border-slate-200 px-2.5 py-1 text-right text-xs font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none"
+                    className="w-28 rounded-lg border border-slate-200 px-2.5 py-1 text-right text-xs font-semibold text-slate-900 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
                 <textarea
@@ -411,7 +411,7 @@ export function JobDetailPanel({
                     }))
                   }
                   placeholder="잡플래닛 장단점, 면접 후기, 경영진 평가 요약"
-                  className="mt-2.5 w-full rounded-lg border border-slate-200 p-2.5 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="mt-2.5 w-full rounded-lg border border-slate-200 p-2.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -434,7 +434,7 @@ export function JobDetailPanel({
                   }))
                 }
                 placeholder="JD에서 눈에 띄는 요구사항, 채용 절차(코테/과제/면접), 기술블로그 링크 등을 자유롭게 기록하세요. 입력 내용은 브라우저에 자동 저장됩니다."
-                className="mt-1.5 w-full rounded-xl border border-slate-200 p-3 text-xs leading-relaxed text-slate-800 focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 p-3 text-xs leading-relaxed text-slate-800 focus:border-blue-500 focus:outline-none"
               />
             </div>
             </details>
@@ -510,7 +510,7 @@ export function JobDetailPanel({
                         }
                         className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                           checked
-                            ? 'border-indigo-500 bg-indigo-50 text-indigo-800'
+                            ? 'border-blue-500 bg-blue-50 text-blue-800'
                             : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                         }`}
                       >
@@ -674,7 +674,7 @@ export function JobDetailPanel({
                   }))
                 }
                 placeholder="이 공고에 맞춰 포트폴리오 첫 페이지에 어떤 프로젝트와 트러블슈팅을 전면 배치할지 정리하세요."
-                className="mt-1.5 w-full rounded-xl border border-slate-200 p-3 text-xs leading-relaxed text-slate-800 focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 p-3 text-xs leading-relaxed text-slate-800 focus:border-blue-500 focus:outline-none"
               />
             </div>
             </details>
@@ -690,13 +690,13 @@ export function JobDetailPanel({
                 <h4 className="text-sm font-bold text-slate-900">
                   직무별 준비 체크리스트
                 </h4>
-                <span className="text-xs font-semibold text-indigo-700">
+                <span className="text-xs font-semibold text-blue-700">
                   {doneCount} / {meta.checklist.length} 완료 ({checkPct}%)
                 </span>
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+                  className="h-full rounded-full bg-blue-600 transition-all duration-300"
                   style={{ width: `${checkPct}%` }}
                 />
               </div>
@@ -721,7 +721,7 @@ export function JobDetailPanel({
                       className="flex flex-1 items-start gap-2 text-left text-xs"
                     >
                       {item.done ? (
-                        <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
+                        <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
                       ) : (
                         <Square className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
                       )}
@@ -761,12 +761,12 @@ export function JobDetailPanel({
                   onChange={(e) => setNewCheckText(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleAddChecklist()}
                   placeholder="새 준비 항목 입력 후 Enter..."
-                  className="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                  className="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleAddChecklist}
-                  className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   항목 추가
@@ -790,7 +790,7 @@ export function JobDetailPanel({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                      <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
                         {qa.category}
                       </span>
                       <p className="text-xs font-bold text-slate-900">
@@ -827,7 +827,7 @@ export function JobDetailPanel({
                       }))
                     }
                     placeholder="STAR 기법(상황-과제-행동-결과) 또는 핵심 코드/아키텍처 근거를 중심으로 답변 초안을 작성하세요."
-                    className="mt-2.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 p-2.5 text-xs leading-relaxed text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    className="mt-2.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 p-2.5 text-xs leading-relaxed text-slate-800 focus:border-blue-500 focus:bg-white focus:outline-none"
                   />
                 </div>
               ))}
@@ -842,7 +842,7 @@ export function JobDetailPanel({
                         e.target.value as InterviewQA['category']
                       )
                     }
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none"
                   >
                     <option value="프로젝트">프로젝트</option>
                     <option value="기술/CS">기술/CS</option>
@@ -855,7 +855,7 @@ export function JobDetailPanel({
                     onChange={(e) => setNewQuestion(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleAddQA()}
                     placeholder="새 예상 면접 질문 입력..."
-                    className="min-w-[220px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                    className="min-w-[220px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
                   />
                   <button
                     type="button"

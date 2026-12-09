@@ -9,15 +9,15 @@
 - Grammar fallback: consumer-service
 - Reference confidence: n/a
 - Brand recipe: calm-consumer
-- Palette recipe: warm-clay-commerce
-- Key color: #753E4B
-- Palette character: calm
+- Palette recipe: civic-blue
+- Key color: #1478E8
+- Palette character: balanced
 - Palette mode: light
-- Palette harmony: tonal
-- Surface temperature: warm
+- Palette harmony: adjacent
+- Surface temperature: cool
 - Aesthetic profile: none
 - Skin: custom
-- Primary action: #753E4B
+- Primary action: #0060C1
 - Font: Pretendard
 - Radius: soft
 - Elevation: restrained shadow

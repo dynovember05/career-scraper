@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "engineVersion": "5.0.0",
   "engineRevision": "sha256:66e6dba043f3f406049faf55a43f2ff11b099d9f4073fb16eddb3607b2aba1e8",
-  "generatedAt": "2026-12-09T02:55:18.658Z",
+  "generatedAt": "2026-12-09T03:35:47.407Z",
   "selection": {
     "agent": "codex",
     "grammar": "consumer-service",
@@ -14,14 +14,14 @@
     "page": "dashboard",
     "recipe": "calm-consumer",
     "recipeSelection": "calm-consumer",
-    "palette": "warm-clay-commerce",
-    "paletteSelection": "warm-clay-commerce",
+    "palette": "civic-blue",
+    "paletteSelection": "civic-blue",
     "paletteGeneration": {
-      "keyColor": "#753E4B",
+      "keyColor": "#0060C1",
       "mode": "light",
-      "character": "calm",
-      "harmony": "tonal",
-      "temperature": "warm"
+      "character": "balanced",
+      "harmony": "adjacent",
+      "temperature": "cool"
     },
     "tokenCanon": null,
     "profile": "none"
@@ -29,26 +29,26 @@
   "bundle": {
     "kind": "bundle",
     "path": ".styleseed/effective-rules.md",
-    "sha256": "5f58fe54be81f2c3e37b071d516d1155f28d6212b0973eefb43f5844a06f6791",
-    "bytes": 31098
+    "sha256": "779cc89d3f115e13da7125960e666daa4fa69574fff748d0b10f639f48bd3f07",
+    "bytes": 31103
   },
   "outputs": [
     {
       "kind": "bundle",
       "path": ".styleseed/effective-rules.md",
-      "sha256": "5f58fe54be81f2c3e37b071d516d1155f28d6212b0973eefb43f5844a06f6791",
-      "bytes": 31098
+      "sha256": "779cc89d3f115e13da7125960e666daa4fa69574fff748d0b10f639f48bd3f07",
+      "bytes": 31103
     },
     {
       "kind": "palette-json",
       "path": ".styleseed/palette.json",
-      "sha256": "fa2fda4cb61264786f0ec98c005477e74fce5b76a99bd1b90248f1bb6c408297",
-      "bytes": 6037
+      "sha256": "bf4586bb643a104a2c5e11224a134f48167238ccb672b4ab37427f632c59c74d",
+      "bytes": 6061
     },
     {
       "kind": "palette-css",
       "path": ".styleseed/palette.css",
-      "sha256": "5eb33028e7b6c391d3937e241a260e953a46dc984aab68ded04219f38b987d13",
+      "sha256": "62be31da2ee7ee87b7ee722acf9d089fb7dbdf9141e563d0c37c7be57f826d97",
       "bytes": 1157
     },
     {
@@ -62,13 +62,13 @@
     "json": {
       "kind": "palette-json",
       "path": ".styleseed/palette.json",
-      "sha256": "fa2fda4cb61264786f0ec98c005477e74fce5b76a99bd1b90248f1bb6c408297",
-      "bytes": 6037
+      "sha256": "bf4586bb643a104a2c5e11224a134f48167238ccb672b4ab37427f632c59c74d",
+      "bytes": 6061
     },
     "css": {
       "kind": "palette-css",
       "path": ".styleseed/palette.css",
-      "sha256": "5eb33028e7b6c391d3937e241a260e953a46dc984aab68ded04219f38b987d13",
+      "sha256": "62be31da2ee7ee87b7ee722acf9d089fb7dbdf9141e563d0c37c7be57f826d97",
       "bytes": 1157
     }
   },
@@ -110,13 +110,13 @@
     },
     {
       "id": "palette",
-      "sha256": "5105f2890cb2f8ab57451594dc908bfb471ae4224a9aab05c9678daeacb84063",
-      "bytes": 2237
+      "sha256": "33aa22213624daf8e661594227bd58dbee40e099bdbcd32cb281f114cfd31103",
+      "bytes": 2244
     },
     {
       "id": "lock",
-      "sha256": "8a9eeab4b545c7acfc1d4d4123eac701a0ec652a2fa2ba247c42b588c0e8bf03",
-      "bytes": 390
+      "sha256": "2a02547aabcb53c5779ba70858c45e056192c0fe765369cad4545b89675a020d",
+      "bytes": 389
     },
     {
       "id": "rules",
