@@ -133,9 +133,9 @@ export function JobDetailPanel({
   };
 
   return (
-    <section className="hallmark-detail flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs lg:h-[calc(100vh-310px)] lg:min-h-[580px]">
+    <section className="detail-panel flex flex-col">
       {/* Detail Header */}
-      <div className="hallmark-detail-top border-b border-slate-200 p-5">
+      <div className="detail-head">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -146,17 +146,15 @@ export function JobDetailPanel({
               <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
                 {job.employmentType}
               </span>
-              <span className="rounded bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700">
-                #{job.keyword}
-              </span>
             </div>
-            <h2 className="hallmark-detail-title mt-1.5 text-lg font-bold leading-snug text-slate-900">
+            <h2 className="detail-title">
               {job.title}
             </h2>
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <select
+              aria-label="지원 상태"
               value={meta.status}
               onChange={(e) =>
                 update((prev) => ({
@@ -199,78 +197,91 @@ export function JobDetailPanel({
         </div>
 
         {/* 3-Tab Navigation */}
-        <div className="hallmark-tabs mt-4 flex gap-1 rounded-xl bg-slate-100 p-1">
+        <div className="detail-tabs" role="tablist" aria-label="공고 상세 정보" onKeyDown={(event) => {
+          const tabs: DetailTab[] = ['overview', 'matching', 'prep'];
+          const current = tabs.indexOf(activeTab);
+          const next = event.key === 'ArrowRight' ? (current + 1) % tabs.length : event.key === 'ArrowLeft' ? (current + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
+          if (next < 0) return;
+          event.preventDefault();
+          setActiveTab(tabs[next]);
+          (event.currentTarget.querySelectorAll('[role="tab"]')[next] as HTMLButtonElement).focus();
+        }}>
           <button
             type="button"
+            id="tab-overview"
             onClick={() => setActiveTab('overview')}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+            role="tab" aria-selected={activeTab === 'overview'} aria-controls="job-tab-panel" tabIndex={activeTab === 'overview' ? 0 : -1}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold ${
               activeTab === 'overview'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <FileText className="h-3.5 w-3.5" />
-            개요 & 조건
+            공고 요약
           </button>
           <button
             type="button"
+            id="tab-matching"
             onClick={() => setActiveTab('matching')}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+            role="tab" aria-selected={activeTab === 'matching'} aria-controls="job-tab-panel" tabIndex={activeTab === 'matching' ? 0 : -1}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold ${
               activeTab === 'matching'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            스펙 매칭 분석
+            적합도
           </button>
           <button
             type="button"
+            id="tab-prep"
             onClick={() => setActiveTab('prep')}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+            role="tab" aria-selected={activeTab === 'prep'} aria-controls="job-tab-panel" tabIndex={activeTab === 'prep' ? 0 : -1}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold ${
               activeTab === 'prep'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <MessageSquareText className="h-3.5 w-3.5" />
-            체크리스트 & 면접 노트 ({checkPct}%)
+            지원 준비
           </button>
         </div>
       </div>
 
       {/* Tab Body */}
-      <div className="hallmark-detail-body flex-1 overflow-y-auto p-5">
+      <div id="job-tab-panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`} className="detail-body flex-1 overflow-y-auto">
         {activeTab === 'overview' && (
-          <div className="space-y-5">
+          <div className="overview-content">
             {/* Basic Info Grid */}
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs sm:grid-cols-4">
+            <div className="quick-facts">
               <div>
-                <span className="text-slate-400">근무지</span>
+                <span>근무지</span>
                 <p className="mt-1 font-semibold text-slate-900">{job.location}</p>
               </div>
               <div>
-                <span className="text-slate-400">마감일</span>
+                <span>마감일</span>
                 <p className={`mt-1 font-semibold ${deadline === 'expired' ? 'text-rose-700' : 'text-slate-900'}`}>
                   {deadline === 'expired' ? '마감 · ' : ''}{job.deadline}
                 </p>
               </div>
               <div>
-                <span className="text-slate-400">고용형태</span>
-                <p className="mt-1 font-semibold text-slate-900">
-                  {job.employmentType}
-                </p>
+                <span>예상 통근</span>
+                <p className="mt-1 font-semibold text-slate-900">{commute.estimatedRange}</p>
               </div>
               <div>
-                <span className="text-slate-400">수집 시각</span>
-                <p className="mt-1 font-semibold text-slate-900">
-                  {job.scrapedAt}
-                </p>
+                <span>잡플래닛</span>
+                <p className="mt-1 font-semibold text-slate-900">{insight ? `${insight.rating.toFixed(1)} / 5` : '미확인'}</p>
               </div>
             </div>
 
             {job.quality === 'review' && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">목록만으로 지원 적합성을 확정할 수 없어요: {job.qualityReason}. 원문 자격요건을 확인해 주세요.</p>}
 
+            <div className="detail-accordion">
+            <details>
+            <summary>통근 경로 기록 <span>{meta.commuteMinutes ? `${meta.commuteMinutes}분` : commute.label}</span></summary>
             {/* Commute from Sosaeul */}
             <div className="rounded-xl border border-slate-200 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -320,7 +331,10 @@ export function JobDetailPanel({
                 </div>
               </div>
             </div>
+            </details>
 
+            <details>
+            <summary>기업 정보·평점 <span>{insight ? `리뷰 ${insight.reviewCount}건` : '확인 필요'}</span></summary>
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="font-bold text-slate-900">잡플래닛 확인 정보</h4>
@@ -401,8 +415,11 @@ export function JobDetailPanel({
                 />
               </div>
             </div>
+            </details>
 
             {/* General Memo */}
+            <details>
+            <summary>공고 메모 <span>{meta.generalMemo ? '작성됨' : '비어 있음'}</span></summary>
             <div>
               <label className="block text-xs font-bold text-slate-800">
                 공고 종합 메모 (기술스택, 복지, 참고 링크)
@@ -420,11 +437,13 @@ export function JobDetailPanel({
                 className="mt-1.5 w-full rounded-xl border border-slate-200 p-3 text-xs leading-relaxed text-slate-800 focus:border-indigo-500 focus:outline-none"
               />
             </div>
+            </details>
+            </div>
           </div>
         )}
 
         {activeTab === 'matching' && (
-          <div className="space-y-5">
+          <div className="matching-content space-y-5">
             {/* Fit Score & Linked Projects */}
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-xl border border-slate-200 p-4">
@@ -436,6 +455,7 @@ export function JobDetailPanel({
                     <button
                       key={score}
                       type="button"
+                      aria-label={`직무 적합도 ${score}점`}
                       onClick={() =>
                         update((prev) => ({
                           ...prev,
@@ -505,6 +525,9 @@ export function JobDetailPanel({
               </div>
             </div>
 
+            <div className="detail-accordion">
+            <details>
+              <summary>어필할 강점 <span>{meta.matching.strengths.length}개</span></summary>
             {/* Strengths */}
             <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/30 p-4">
               <h4 className="text-xs font-bold text-emerald-900">
@@ -519,6 +542,7 @@ export function JobDetailPanel({
                     <span>• {item}</span>
                     <button
                       type="button"
+                      aria-label="강점 삭제"
                       onClick={() =>
                         update((prev) => ({
                           ...prev,
@@ -538,7 +562,9 @@ export function JobDetailPanel({
                 ))}
               </ul>
 
-              {/* Quick skill tag buttons */}
+              {/* Optional quick tags keep the working view short. */}
+              <details className="skill-tags-details">
+              <summary>기술 태그로 추가</summary>
               <div className="mt-3 flex flex-wrap gap-1">
                 {USER_PROFILE.skillTags.map((tag) => (
                   <button
@@ -551,6 +577,7 @@ export function JobDetailPanel({
                   </button>
                 ))}
               </div>
+              </details>
 
               <div className="mt-3 flex gap-2">
                 <input
@@ -573,7 +600,10 @@ export function JobDetailPanel({
                 </button>
               </div>
             </div>
+            </details>
 
+            <details>
+              <summary>보완할 점 <span>{meta.matching.gaps.length}개</span></summary>
             {/* Gaps */}
             <div className="rounded-xl border border-amber-200/80 bg-amber-50/30 p-4">
               <h4 className="text-xs font-bold text-amber-900">
@@ -588,6 +618,7 @@ export function JobDetailPanel({
                     <span>• {item}</span>
                     <button
                       type="button"
+                      aria-label="보완점 삭제"
                       onClick={() =>
                         update((prev) => ({
                           ...prev,
@@ -624,8 +655,11 @@ export function JobDetailPanel({
                 </button>
               </div>
             </div>
+            </details>
 
             {/* Strategy summary */}
+            <details>
+              <summary>지원 전략 메모 <span>{meta.matching.summary ? '작성됨' : '비어 있음'}</span></summary>
             <div>
               <label className="block text-xs font-bold text-slate-800">
                 맞춤 지원 전략 & 자소서/포트폴리오 강조 포인트
@@ -642,6 +676,8 @@ export function JobDetailPanel({
                 placeholder="이 공고에 맞춰 포트폴리오 첫 페이지에 어떤 프로젝트와 트러블슈팅을 전면 배치할지 정리하세요."
                 className="mt-1.5 w-full rounded-xl border border-slate-200 p-3 text-xs leading-relaxed text-slate-800 focus:border-indigo-500 focus:outline-none"
               />
+            </div>
+            </details>
             </div>
           </div>
         )}
@@ -673,6 +709,7 @@ export function JobDetailPanel({
                   >
                     <button
                       type="button"
+                      aria-label={`${item.text} ${item.done ? '완료 취소' : '완료'}`}
                       onClick={() =>
                         update((prev) => ({
                           ...prev,
@@ -700,6 +737,7 @@ export function JobDetailPanel({
                     </button>
                     <button
                       type="button"
+                      aria-label={`${item.text} 삭제`}
                       onClick={() =>
                         update((prev) => ({
                           ...prev,
@@ -736,6 +774,9 @@ export function JobDetailPanel({
               </div>
             </div>
 
+            <div className="detail-accordion">
+            <details>
+              <summary>면접 질문·답변 <span>{meta.interviewNotes.length}개</span></summary>
             {/* Interview Notes */}
             <div className="space-y-3">
               <h4 className="text-sm font-bold text-slate-900">
@@ -758,6 +799,7 @@ export function JobDetailPanel({
                     </div>
                     <button
                       type="button"
+                      aria-label={`${qa.question} 삭제`}
                       onClick={() =>
                         update((prev) => ({
                           ...prev,
@@ -825,6 +867,8 @@ export function JobDetailPanel({
                   </button>
                 </div>
               </div>
+            </div>
+            </details>
             </div>
           </div>
         )}

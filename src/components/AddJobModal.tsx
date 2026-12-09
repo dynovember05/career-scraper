@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { RawScrapedJob } from '../types/job';
 
@@ -11,23 +11,28 @@ interface AddJobModalProps {
 export function AddJobModal({ open, onClose, onAdd }: AddJobModalProps) {
   const [company, setCompany] = useState('');
   const [title, setTitle] = useState('');
+  const [url, setUrl] = useState('');
+  const [location, setLocation] = useState('');
   const [source, setSource] = useState('직접추가');
   const [employmentType, setEmploymentType] = useState('신입/인턴');
-  const [location, setLocation] = useState('서울 영등포구');
   const [deadline, setDeadline] = useState('채용시');
-  const [url, setUrl] = useState('');
   const [keyword, setKeyword] = useState('직접 등록');
+
+  useEffect(() => {
+    if (!open) return;
+    const onEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onEscape);
+    return () => document.removeEventListener('keydown', onEscape);
+  }, [open, onClose]);
 
   if (!open) return null;
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
     if (!company.trim() || !title.trim()) return;
-
     const now = new Date();
     const formatted = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-    const job: RawScrapedJob = {
+    onAdd({
       id: `manual-${Date.now()}`,
       company: company.trim(),
       title: title.trim(),
@@ -39,153 +44,27 @@ export function AddJobModal({ open, onClose, onAdd }: AddJobModalProps) {
       status: '관심',
       keyword: keyword.trim() || '직접 등록',
       scrapedAt: formatted,
-    };
-
-    onAdd(job);
-    setCompany('');
-    setTitle('');
-    setUrl('');
+    });
+    setCompany(''); setTitle(''); setUrl(''); setLocation('');
     onClose();
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <h3 className="text-base font-bold text-slate-900">
-            새 공고 직접 추가
-          </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-3.5 p-5 text-xs">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block font-semibold text-slate-700">
-                회사명 *
-              </label>
-              <input
-                required
-                type="text"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-                placeholder="예: (주)OOO"
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold text-slate-700">출처</label>
-              <select
-                value={source}
-                onChange={(e) => setSource(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-indigo-500 focus:outline-none"
-              >
-                <option value="직접추가">직접추가</option>
-                <option value="사람인">사람인</option>
-                <option value="잡코리아">잡코리아</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block font-semibold text-slate-700">
-              공고 제목 *
-            </label>
-            <input
-              required
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="예: AI 에이전트 백엔드 개발자 (채용전환형 인턴)"
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label className="block font-semibold text-slate-700">근무지</label>
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="예: 서울 강남구"
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold text-slate-700">
-                고용형태
-              </label>
-              <input
-                type="text"
-                value={employmentType}
-                onChange={(e) => setEmploymentType(e.target.value)}
-                placeholder="신입/인턴"
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold text-slate-700">마감일</label>
-              <input
-                type="text"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-                placeholder="~ 12/31(목)"
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block font-semibold text-slate-700">
-                원문 URL
-              </label>
-              <input
-                type="url"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://..."
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold text-slate-700">
-                키워드 태그
-              </label>
-              <input
-                type="text"
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                placeholder="예: AI 에이전트"
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-600 hover:bg-slate-50"
-            >
-              취소
-            </button>
-            <button
-              type="submit"
-              className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
-            >
-              공고 추가
-            </button>
-          </div>
-        </form>
-      </div>
+  return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="add-job-modal" role="dialog" aria-modal="true" aria-labelledby="add-job-title">
+      <div className="modal-head"><div><h2 id="add-job-title">공고 추가</h2><p>관심 있는 공고를 직접 저장해요.</p></div><button type="button" onClick={onClose} className="modal-close" aria-label="닫기"><X size={20} /></button></div>
+      <form onSubmit={handleSubmit} className="modal-form">
+        <div className="modal-field"><label htmlFor="manual-company">회사명 <span>*</span></label><input id="manual-company" required autoFocus value={company} onChange={(event) => setCompany(event.target.value)} placeholder="회사명" /></div>
+        <div className="modal-field"><label htmlFor="manual-title">공고 제목 <span>*</span></label><input id="manual-title" required value={title} onChange={(event) => setTitle(event.target.value)} placeholder="예: AI 에이전트 백엔드 개발자" /></div>
+        <div className="modal-field"><label htmlFor="manual-url">공고 링크</label><input id="manual-url" type="url" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://..." /></div>
+        <div className="modal-field"><label htmlFor="manual-location">근무지</label><input id="manual-location" value={location} onChange={(event) => setLocation(event.target.value)} placeholder="예: 서울 강남구" /></div>
+        <details className="modal-more"><summary>추가 정보 입력</summary><div className="modal-more-grid">
+          <div className="modal-field"><label htmlFor="manual-source">채용 사이트</label><select id="manual-source" value={source} onChange={(event) => setSource(event.target.value)}><option value="직접추가">직접추가</option><option value="사람인">사람인</option><option value="잡코리아">잡코리아</option><option value="점핏">점핏</option><option value="인크루트">인크루트</option></select></div>
+          <div className="modal-field"><label htmlFor="manual-type">고용 형태</label><input id="manual-type" value={employmentType} onChange={(event) => setEmploymentType(event.target.value)} /></div>
+          <div className="modal-field"><label htmlFor="manual-deadline">마감일</label><input id="manual-deadline" value={deadline} onChange={(event) => setDeadline(event.target.value)} /></div>
+          <div className="modal-field"><label htmlFor="manual-keyword">키워드</label><input id="manual-keyword" value={keyword} onChange={(event) => setKeyword(event.target.value)} /></div>
+        </div></details>
+        <div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>취소</button><button type="submit" className="button button-primary">공고 저장</button></div>
+      </form>
     </div>
-  );
+  </div>;
 }

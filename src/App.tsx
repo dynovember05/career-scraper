@@ -20,6 +20,7 @@ export default function App() {
   const [scrapeStatus, setScrapeStatus] = useState<ScrapeStatus | null>(null);
   const [store, setStore] = useState<LocalStoreData>(() => loadLocalStore());
   const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -30,6 +31,11 @@ export default function App() {
   const [hideExpired, setHideExpired] = useState(true);
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [mobileView, setMobileView] = useState<'list' | 'detail'>('list');
+
+  const showMobileView = (view: 'list' | 'detail') => {
+    setMobileView(view);
+    if (window.matchMedia('(max-width: 1023px)').matches) window.scrollTo(0, 0);
+  };
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -51,6 +57,7 @@ export default function App() {
         const data = (await res.json()) as RawScrapedJob[];
         if (Array.isArray(data)) {
           setScrapedJobs(data);
+          setLoadError(false);
           if (notify) {
             showToast(`최신 공고 ${data.length}건을 불러왔습니다.`);
           }
@@ -59,6 +66,7 @@ export default function App() {
         if (statusRes.ok) setScrapeStatus((await statusRes.json()) as ScrapeStatus);
       } catch (err) {
         console.error('jobs_latest.json 로드 실패:', err);
+        setLoadError(true);
         if (notify) {
           showToast('jobs_latest.json을 불러오지 못했습니다.');
         }
@@ -151,7 +159,7 @@ export default function App() {
     }));
     const canon = canonicalizeUrl(job.url) || job.id;
     setSelectedId(canon);
-    setMobileView('detail');
+    showMobileView('detail');
     showToast(`'${job.company}' 공고를 추가했습니다.`);
   };
 
@@ -245,12 +253,14 @@ export default function App() {
       />
 
       <main className="mx-auto max-w-[1480px] px-4 py-6 pb-28 sm:px-6 lg:pb-8">
+        {isLoading && allJobs.length === 0 && <div className="app-notice" role="status">공고를 불러오는 중이에요…</div>}
+        {loadError && <div className="app-notice app-notice-error" role="alert">최신 공고를 불러오지 못했어요. <button type="button" onClick={() => void fetchLatestJobs(true)}>다시 시도</button></div>}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className={`${mobileView === 'detail' ? 'hidden lg:block' : ''} lg:col-span-5 xl:col-span-4`}>
             <JobListPanel
               jobs={filteredJobs}
               selectedId={selectedId}
-              onSelect={(id) => { setSelectedId(id); setMobileView('detail'); }}
+              onSelect={(id) => { setSelectedId(id); showMobileView('detail'); }}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               sourceFilter={sourceFilter}
@@ -276,10 +286,10 @@ export default function App() {
       </main>
 
       <nav className="hallmark-mobile-nav lg:hidden" aria-label="모바일 화면 전환">
-        <button type="button" onClick={() => setMobileView('list')} className={mobileView === 'list' ? 'is-active' : ''}>
+        <button type="button" onClick={() => showMobileView('list')} className={mobileView === 'list' ? 'is-active' : ''}>
           <LayoutList className="h-4 w-4" /> 공고 목록
         </button>
-        <button type="button" onClick={() => setMobileView('detail')} className={mobileView === 'detail' ? 'is-active' : ''}>
+        <button type="button" onClick={() => showMobileView('detail')} className={mobileView === 'detail' ? 'is-active' : ''}>
           <PanelRight className="h-4 w-4" /> 공고 상세
         </button>
       </nav>

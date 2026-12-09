@@ -1,0 +1,28 @@
+# StyleSeed — Design Lock
+<!-- Selections persist here. This file cannot waive StyleSeed core invariants. -->
+- App domain: productivity
+- Surface: responsive-web
+- Surface adapter: product-ui
+- Page type: dashboard
+- Output grammar: consumer-service
+- Grammar path: built-in:engine/RULESETS.md
+- Grammar fallback: consumer-service
+- Reference confidence: n/a
+- Brand recipe: calm-consumer
+- Palette recipe: warm-clay-commerce
+- Key color: #753E4B
+- Palette character: calm
+- Palette mode: light
+- Palette harmony: tonal
+- Surface temperature: warm
+- Aesthetic profile: none
+- Skin: custom
+- Primary action: #753E4B
+- Font: Pretendard
+- Radius: soft
+- Elevation: restrained shadow
+- Density: comfortable
+- Motion: Spring restrained
+- Imagery/data role: job choice first; supporting evidence on demand
+- Signature move: compact shortlist with one selected job decision panel
+- Locked: 2026-12-09
