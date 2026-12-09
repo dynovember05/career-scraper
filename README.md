@@ -34,7 +34,7 @@ scraper/.venv/bin/python scraper/scrape_jobs.py
 ## Supabase 연결
 
 1. `supabase/migrations/20261209042553_create_user_dashboards.sql`이 원격 DB에 적용되어 있습니다. 사용자별 RLS 정책이 포함되어 있습니다.
-2. Authentication → URL Configuration에서 Site URL과 Redirect URL에 `https://dynovember05.github.io/career-scraper/`를 등록합니다. 로컬 개발 시 `http://localhost:5173/`도 추가합니다.
+2. Authentication → URL Configuration의 Site URL은 `https://dynovember05.github.io/career-scraper/`이며, Redirect URL에는 배포 주소와 `http://localhost:5173/`가 등록되어 있습니다. 설정은 `supabase/config.toml`에 기록되어 있습니다.
 3. 저장소의 GitHub Actions 변수 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`를 설정합니다. 로컬 개발 시 `.env.example`을 참고해 `.env.local`을 만듭니다.
 4. 사이트에서 도구·설정 → 메모 동기화에 이메일을 입력해 로그인합니다. 기존 브라우저 메모와 클라우드 메모는 공고별 수정 시각을 기준으로 병합됩니다.
 
