@@ -65,6 +65,10 @@ export function JobDetailPanel({
   const transitMapUrl = job.address
     ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('소새울역')}&destination=${encodeURIComponent(job.address)}&travelmode=transit`
     : null;
+  const mapsEmbedKey = import.meta.env.VITE_GOOGLE_MAPS_EMBED_KEY?.trim();
+  const transitEmbedUrl = job.address && mapsEmbedKey
+    ? `https://www.google.com/maps/embed/v1/directions?key=${encodeURIComponent(mapsEmbedKey)}&origin=${encodeURIComponent('소새울역')}&destination=${encodeURIComponent(job.address)}&mode=transit&language=ko&region=kr`
+    : null;
   const insight = getCompanyInsight(job.company);
   const deadline = deadlineState(job);
   const { meta } = job;
@@ -301,8 +305,18 @@ export function JobDetailPanel({
                 <div className="mt-3 rounded-lg bg-slate-50 p-3">
                   <p className="text-xs font-semibold text-slate-700">공고 상세 근무지 주소</p>
                   <p className="mt-1 text-sm text-slate-900">{job.address}</p>
+                  {transitEmbedUrl && (
+                    <iframe
+                      title={`${job.company} 소새울역 출발 대중교통 경로`}
+                      src={transitEmbedUrl}
+                      loading="lazy"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allowFullScreen
+                      className="mt-3 h-80 w-full rounded-lg border-0 bg-white"
+                    />
+                  )}
                   <a href={transitMapUrl ?? '#'} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
-                    Google 지도에서 소새울역 출발 대중교통 경로 보기 <ExternalLink className="h-3 w-3" />
+                    {transitEmbedUrl ? '큰 지도에서 경로 보기' : 'Google 지도에서 소새울역 출발 대중교통 경로 보기'} <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
               )}
