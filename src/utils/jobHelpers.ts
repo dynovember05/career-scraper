@@ -35,6 +35,10 @@ export function canonicalizeUrl(url: string): string {
       const job = parsed.searchParams.get('job');
       if (job) return `https://job.incruit.com/jobdb_info/jobpost.asp?job=${job}`;
     }
+    if (host === 'rallit.com' || host === 'www.rallit.com') {
+      const match = parsed.pathname.match(/^\/positions\/(\d+)/);
+      if (match) return `https://www.rallit.com/positions/${match[1]}`;
+    }
     return `${parsed.protocol}//${host}${parsed.pathname}${parsed.search}`;
   } catch {
     return url.trim();

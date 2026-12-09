@@ -57,6 +57,11 @@ def canonicalize_url(url: str) -> str:
     if "incruit.com" in host and "job" in qs:
         return f"https://job.incruit.com/jobdb_info/jobpost.asp?job={qs['job'][0]}"
 
+    if host.endswith("rallit.com"):
+        match = re.search(r"/positions/(\d+)", parsed.path)
+        if match:
+            return f"https://www.rallit.com/positions/{match.group(1)}"
+
     return f"{parsed.scheme}://{host}{parsed.path}" + (
         f"?{parsed.query}" if parsed.query else ""
     )
@@ -74,6 +79,10 @@ def make_stable_id(prefix: str, canonical_url: str) -> str:
             return f"jumpit-{match.group(1)}"
     if prefix == "incruit" and "job" in qs:
         return f"incruit-{qs['job'][0]}"
+    if prefix == "rallit":
+        match = re.search(r"/positions/(\d+)", canonical_url)
+        if match:
+            return f"rallit-{match.group(1)}"
     digest = hashlib.sha256(canonical_url.encode("utf-8")).hexdigest()[:10]
     return f"{prefix}-{digest}"
 
@@ -330,6 +339,95 @@ def scrape_incruit(page, keyword: str, limit: int) -> list[dict]:
     return results
 
 
+def scrape_rallit(page, limit: int, pages: int = 1) -> list[dict]:
+    """랠릿 공개 신입·인턴 목록의 개발 공고를 상세 근무지까지 확인한다."""
+    candidates: list[dict] = []
+    seen: set[str] = set()
+    relevant_title = re.compile(
+        r"백엔드|프론트엔드|풀스택|웹|소프트웨어\s*개발|SW\s*개발|"
+        r"AI\s*(?:개발|엔지니어)|LLM|머신러닝|데이터\s*엔지니어|"
+        r"Backend|Frontend|Full.?stack|Software\s*Engineer|Engineering\s*Focused",
+        re.I,
+    )
+    region_names = (
+        ("구로/가산", "서울 구로구·금천구"),
+        ("강남", "서울 강남구"), ("마포", "서울 마포구"),
+        ("부천", "경기 부천시"), ("서울", "서울"),
+        ("경기", "경기"), ("인천", "인천"),
+    )
+    for page_number in range(1, pages + 1):
+        url = f"https://www.rallit.com/?jobLevel=BEGINNER,INTERN&pageNumber={page_number}"
+        navigate_with_retry(page, url, "domcontentloaded", "랠릿")
+        page.locator('a[href*="/positions/"]').first.wait_for(timeout=10000)
+        page.wait_for_function(
+            "() => [...document.querySelectorAll('a[href*=\"/positions/\"] .css-oz575p')]"
+            ".some(x => /신입|인턴/.test(x.textContent || ''))",
+            timeout=10000,
+        )
+        cards = page.locator('a[href*="/positions/"]').evaluate_all(
+            """links => links.map(link => ({
+              url: link.href,
+              company: link.querySelector('.summary__company-name')?.textContent?.trim() || '',
+              title: link.querySelector('.summary__title')?.textContent?.trim() || '',
+              condition: link.querySelector('.css-oz575p')?.textContent?.trim() || ''
+            }))"""
+        )
+        print(f"  [랠릿] 신입·인턴 {page_number}페이지 감지된 공고: {len(cards)}건")
+        for card in cards:
+            canonical = canonicalize_url(card["url"])
+            if canonical in seen or not card["company"] or not card["title"]:
+                continue
+            seen.add(canonical)
+            condition = card["condition"]
+            if not re.search(r"신입|인턴|경력무관", condition):
+                continue
+            if not relevant_title.search(card["title"]):
+                continue
+            # 지역은 상세 페이지에서 확정한다. 여기서는 직무·경력만 사전 선별한다.
+            if classify_job(card["title"], condition, "서울")[0] == "exclude":
+                continue
+            candidates.append(card)
+        human_delay(0.4, 0.8)
+
+    results: list[dict] = []
+    print(f"  [랠릿] 상세 확인 후보: {len(candidates)}건")
+    detail = page.context.new_page()
+    try:
+        for card in candidates:
+            if len(results) >= limit:
+                break
+            try:
+                navigate_with_retry(detail, card["url"], "domcontentloaded", "랠릿", attempts=2)
+                body = detail.locator("body").inner_text(timeout=5000)
+                lines = [line.strip() for line in body.splitlines() if line.strip()]
+                address = ""
+                deadline = "채용 시 마감"
+                for i, line in enumerate(lines[:-1]):
+                    if line == "근무 지역" and re.match(r"^(서울|경기|인천)\s", lines[i + 1]):
+                        address = lines[i + 1][:180]
+                    elif line == "마감일":
+                        deadline = lines[i + 1]
+                list_region = next(
+                    (label for suffix, label in region_names if card["condition"].endswith(suffix)),
+                    "위치 미상",
+                )
+                location = address or list_region
+                job = make_job(
+                    "rallit", "랠릿", card["company"], card["title"],
+                    card["condition"], location, deadline, card["url"], "신입·인턴 개발",
+                )
+                if address:
+                    job["address"] = address
+                if job["quality"] != "exclude":
+                    results.append(job)
+            except (PlaywrightError, PlaywrightTimeoutError, RuntimeError) as exc:
+                print(f"  [랠릿 상세 스킵] {str(exc).splitlines()[0]}")
+            human_delay(0.4, 0.8)
+    finally:
+        detail.close()
+    return results
+
+
 def load_existing_jobs(path: Path) -> list[dict]:
     if not path.exists():
         return []
@@ -455,14 +553,24 @@ def main(
     max_per_keyword: int = MAX_PER_KEYWORD,
     output_path: Path = OUTPUT_FILE,
     status_path: Path = STATUS_FILE,
+    sources: list[str] | None = None,
 ) -> None:
     target_keywords = keywords or KEYWORDS
+    selected = set(sources or ("사람인", "잡코리아", "점핏", "인크루트", "랠릿"))
     fresh_jobs: list[dict] = []
     seen_urls: set[str] = set()
-    source_stats: dict[str, dict] = {
-        label: {"attempts": 0, "fetched": 0, "accepted": 0, "errors": []}
-        for label in ("사람인", "잡코리아", "점핏", "인크루트")
-    }
+    previous_status = {}
+    if status_path.exists():
+        try:
+            previous_status = json.loads(status_path.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            pass
+    source_stats: dict[str, dict] = dict(previous_status.get("sources", {})) if sources else {}
+    if sources:
+        for previous in source_stats.values():
+            previous.setdefault("checkedAt", previous_status.get("checkedAt", ""))
+    for label in selected:
+        source_stats[label] = {"attempts": 0, "fetched": 0, "accepted": 0, "errors": [], "checkedAt": now_kst_str()}
 
     def collect(label: str, callback, *args) -> None:
         source_stats[label]["attempts"] += 1
@@ -492,19 +600,27 @@ def main(
         )
         page = context.new_page()
 
-        for kw in target_keywords:
-            print(f"=== 키워드 수집 시작: {kw} ===")
-            for label, fn in (("사람인", scrape_saramin), ("잡코리아", scrape_jobkorea)):
-                collect(label, fn, page, kw, max_per_keyword)
+        if selected & {"사람인", "잡코리아"}:
+            for kw in target_keywords:
+                print(f"=== 키워드 수집 시작: {kw} ===")
+                for label, fn in (("사람인", scrape_saramin), ("잡코리아", scrape_jobkorea)):
+                    if label not in selected:
+                        continue
+                    collect(label, fn, page, kw, max_per_keyword)
+                    human_delay(1.5, 3.0)
+
+        if "점핏" in selected:
+            for category in (1, 2, 3, 8):
+                collect("점핏", scrape_jumpit, page, category, max_per_keyword)
                 human_delay(1.5, 3.0)
 
-        for category in (1, 2, 3, 8):
-            collect("점핏", scrape_jumpit, page, category, max_per_keyword)
-            human_delay(1.5, 3.0)
+        if "인크루트" in selected:
+            for keyword in ("백엔드 신입", "프론트엔드 신입", "AI 개발 신입"):
+                collect("인크루트", scrape_incruit, page, keyword, max_per_keyword)
+                human_delay(1.5, 3.0)
 
-        for keyword in ("백엔드 신입", "프론트엔드 신입", "AI 개발 신입"):
-            collect("인크루트", scrape_incruit, page, keyword, max_per_keyword)
-            human_delay(1.5, 3.0)
+        if "랠릿" in selected:
+            collect("랠릿", scrape_rallit, page, max_per_keyword * 2)
 
         browser.close()
 
@@ -566,6 +682,10 @@ if __name__ == "__main__":
         default=STATUS_FILE,
         help="사이트별 수집 상태 JSON 저장 경로",
     )
+    parser.add_argument(
+        "--sources", nargs="+", choices=("사람인", "잡코리아", "점핏", "인크루트", "랠릿"),
+        help="선택한 사이트만 수집 (기본: 전체)",
+    )
     args = parser.parse_args()
     main(
         headed=args.headed,
@@ -573,4 +693,5 @@ if __name__ == "__main__":
         max_per_keyword=args.max_per_keyword,
         output_path=args.output,
         status_path=args.status_output,
+        sources=args.sources,
     )
