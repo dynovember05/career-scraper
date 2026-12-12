@@ -1,46 +1,51 @@
 {
-  "checkedAt": "2026-12-11 08:05",
-  "freshCount": 13,
-  "previousCount": 22,
+  "checkedAt": "2026-12-12 13:57",
+  "freshCount": 8,
+  "previousCount": 23,
   "sources": {
     "사람인": {
       "attempts": 3,
       "fetched": 0,
       "accepted": 0,
       "errors": [
-        "사람인: Page.goto: net::ERR_CONNECTION_RESET at https://www.saramin.co.kr/zf_user/search/recruit?searchType=search&searchword=AI%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8&exp_cd=1",
+        "사람인: Page.goto: Timeout 30000ms exceeded.",
         "사람인: Page.goto: Timeout 30000ms exceeded.",
         "사람인: Page.goto: Timeout 30000ms exceeded."
       ],
-      "checkedAt": "2026-12-11 08:00"
-    },
-    "점핏": {
-      "attempts": 4,
-      "fetched": 4,
-      "accepted": 4,
-      "errors": [],
-      "checkedAt": "2026-12-11 08:00"
-    },
-    "잡코리아": {
-      "attempts": 3,
-      "fetched": 1,
-      "accepted": 1,
-      "errors": [],
-      "checkedAt": "2026-12-11 08:00"
+      "checkedAt": "2026-12-12 08:12"
     },
     "랠릿": {
       "attempts": 1,
       "fetched": 5,
       "accepted": 5,
       "errors": [],
-      "checkedAt": "2026-12-11 08:00"
+      "checkedAt": "2026-12-12 08:12"
+    },
+    "점핏": {
+      "attempts": 4,
+      "fetched": 1,
+      "accepted": 1,
+      "errors": [],
+      "checkedAt": "2026-12-12 08:12"
     },
     "인크루트": {
       "attempts": 3,
-      "fetched": 3,
-      "accepted": 3,
-      "errors": [],
-      "checkedAt": "2026-12-11 08:00"
+      "fetched": 2,
+      "accepted": 2,
+      "errors": [
+        "인크루트: Page.goto: Timeout 30000ms exceeded."
+      ],
+      "checkedAt": "2026-12-12 08:12"
+    },
+    "잡코리아": {
+      "attempts": 3,
+      "fetched": 0,
+      "accepted": 0,
+      "errors": [
+        "잡코리아: Page.goto: Timeout 30000ms exceeded.",
+        "잡코리아: Page.goto: Timeout 30000ms exceeded."
+      ],
+      "checkedAt": "2026-12-12 08:12"
     }
   },
   "dataPreserved": false
