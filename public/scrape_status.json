@@ -1,24 +1,21 @@
 {
-  "checkedAt": "2026-12-13 10:03",
-  "freshCount": 10,
+  "checkedAt": "2026-12-14 11:32",
+  "freshCount": 14,
   "previousCount": 23,
   "sources": {
-    "잡코리아": {
-      "attempts": 3,
-      "fetched": 0,
-      "accepted": 0,
-      "errors": [
-        "잡코리아: Page.goto: net::ERR_INTERNET_DISCONNECTED at https://www.jobkorea.co.kr/Search/?stext=LLM%20%EA%B0%9C%EB%B0%9C&careerType=1",
-        "잡코리아: Page.goto: net::ERR_INTERNET_DISCONNECTED at https://www.jobkorea.co.kr/Search/?stext=%EB%B0%B1%EC%97%94%EB%93%9C%20%EC%8B%A0%EC%9E%85&careerType=1"
-      ],
-      "checkedAt": "2026-12-13 08:10"
-    },
     "인크루트": {
       "attempts": 3,
-      "fetched": 3,
-      "accepted": 3,
+      "fetched": 4,
+      "accepted": 4,
       "errors": [],
-      "checkedAt": "2026-12-13 08:10"
+      "checkedAt": "2026-12-14 08:04"
+    },
+    "랠릿": {
+      "attempts": 1,
+      "fetched": 5,
+      "accepted": 5,
+      "errors": [],
+      "checkedAt": "2026-12-14 08:04"
     },
     "사람인": {
       "attempts": 3,
@@ -26,24 +23,24 @@
       "accepted": 0,
       "errors": [
         "사람인: Page.goto: Timeout 30000ms exceeded.",
-        "사람인: Page.goto: net::ERR_INTERNET_DISCONNECTED at https://www.saramin.co.kr/zf_user/search/recruit?searchType=search&searchword=LLM%20%EA%B0%9C%EB%B0%9C&exp_cd=1",
-        "사람인: Page.goto: net::ERR_INTERNET_DISCONNECTED at https://www.saramin.co.kr/zf_user/search/recruit?searchType=search&searchword=%EB%B0%B1%EC%97%94%EB%93%9C%20%EC%8B%A0%EC%9E%85&exp_cd=1"
+        "사람인: Page.goto: net::ERR_NETWORK_IO_SUSPENDED at https://www.saramin.co.kr/zf_user/search/recruit?searchType=search&searchword=LLM%20%EA%B0%9C%EB%B0%9C&exp_cd=1",
+        "사람인: Page.goto: Timeout 30000ms exceeded."
       ],
-      "checkedAt": "2026-12-13 08:10"
+      "checkedAt": "2026-12-14 08:04"
     },
-    "랠릿": {
-      "attempts": 1,
-      "fetched": 5,
-      "accepted": 5,
+    "잡코리아": {
+      "attempts": 3,
+      "fetched": 1,
+      "accepted": 1,
       "errors": [],
-      "checkedAt": "2026-12-13 08:10"
+      "checkedAt": "2026-12-14 08:04"
     },
     "점핏": {
       "attempts": 4,
-      "fetched": 2,
-      "accepted": 2,
+      "fetched": 5,
+      "accepted": 4,
       "errors": [],
-      "checkedAt": "2026-12-13 08:10"
+      "checkedAt": "2026-12-14 08:04"
     }
   },
   "dataPreserved": false
