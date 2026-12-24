@@ -1,23 +1,40 @@
 {
-  "checkedAt": "2026-12-23 13:26",
-  "freshCount": 13,
-  "previousCount": 53,
+  "checkedAt": "2026-12-24 14:38",
+  "freshCount": 14,
+  "previousCount": 56,
   "sources": {
     "인크루트": {
       "attempts": 3,
-      "fetched": 3,
+      "fetched": 1,
+      "accepted": 1,
+      "errors": [
+        "인크루트: Page.goto: Timeout 30000ms exceeded.",
+        "인크루트: Page.goto: Timeout 30000ms exceeded."
+      ],
+      "checkedAt": "2026-12-24 08:08"
+    },
+    "랠릿": {
+      "attempts": 1,
+      "fetched": 7,
+      "accepted": 7,
+      "errors": [],
+      "checkedAt": "2026-12-24 08:08"
+    },
+    "점핏": {
+      "attempts": 4,
+      "fetched": 4,
       "accepted": 3,
       "errors": [],
-      "checkedAt": "2026-12-23 08:13"
+      "checkedAt": "2026-12-24 08:08"
     },
     "잡코리아": {
       "attempts": 3,
       "fetched": 3,
       "accepted": 3,
       "errors": [
-        "잡코리아: Page.goto: net::ERR_TIMED_OUT at https://www.jobkorea.co.kr/Search/?stext=LLM%20%EA%B0%9C%EB%B0%9C&careerType=1"
+        "잡코리아: Page.goto: Timeout 30000ms exceeded."
       ],
-      "checkedAt": "2026-12-23 08:13"
+      "checkedAt": "2026-12-24 08:08"
     },
     "사람인": {
       "attempts": 3,
@@ -28,23 +45,7 @@
         "사람인: Page.goto: Timeout 30000ms exceeded.",
         "사람인: Page.goto: Timeout 30000ms exceeded."
       ],
-      "checkedAt": "2026-12-23 08:13"
-    },
-    "랠릿": {
-      "attempts": 1,
-      "fetched": 6,
-      "accepted": 6,
-      "errors": [],
-      "checkedAt": "2026-12-23 08:13"
-    },
-    "점핏": {
-      "attempts": 4,
-      "fetched": 1,
-      "accepted": 1,
-      "errors": [
-        "Locator.wait_for: Timeout 10000ms exceeded."
-      ],
-      "checkedAt": "2026-12-23 08:13"
+      "checkedAt": "2026-12-24 08:08"
     }
   },
   "dataPreserved": false
